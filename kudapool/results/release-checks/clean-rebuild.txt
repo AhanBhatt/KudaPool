@@ -1,0 +1,57 @@
+Queued clean public clone reproduction after the locked matrix and native checks.
+Audited 25 runs, 0 pending
+Cloning into '/home/bhatt/kudapool-build/clean-rebuild.kOOoFGFJ/src'...
+7ad0321568012e11427c5d57b14fabb578467999
+Requirement already satisfied: pip==24.0 in /home/bhatt/kudapool-build/clean-rebuild.kOOoFGFJ/build/venvs/runtime/lib/python3.12/site-packages (from -r /home/bhatt/kudapool-build/clean-rebuild.kOOoFGFJ/src/kudapool/requirements/runtime.txt (line 3)) (24.0)
+/home/bhatt/kudapool-build/clean-rebuild.kOOoFGFJ/src/kuda/libs/kuda/ops/attention_decode_gqa.cu: In function ‘attention_decode_gqa2’:
+/home/bhatt/kudapool-build/clean-rebuild.kOOoFGFJ/src/kuda/libs/kuda/ops/attention_decode_gqa.cu:512:15: warning: ‘pm’ may be used uninitialized [-Wmaybe-uninitialized]
+  512 |         float M = pm[0];
+      |               ^
+/home/bhatt/kudapool-build/clean-rebuild.kOOoFGFJ/src/kuda/libs/kuda/ops/attention_decode_gqa.cu:475:15: note: ‘pm’ declared here
+  475 |         float pm[8], pl[8], pa[8][GQA_MAX_HD];
+      |               ^~
+/home/bhatt/kudapool-build/clean-rebuild.kOOoFGFJ/src/llm/libs/tok/src/tok.c: In function ‘tok_load’:
+/home/bhatt/kudapool-build/clean-rebuild.kOOoFGFJ/src/llm/libs/tok/src/tok.c:417:23: warning: argument 1 range [18446744071562067968, 18446744073709551615] exceeds maximum object size 9223372036854775807 [-Walloc-size-larger-than=]
+  417 |         b->specials = calloc((size_t)b->n_vocab, sizeof(int32_t));
+      |                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/bhatt/kudapool-build/clean-rebuild.kOOoFGFJ/src/llm/libs/tok/src/tok.c:25:
+/usr/include/stdlib.h:675:14: note: in a call to allocation function ‘calloc’ declared here
+  675 | extern void *calloc (size_t __nmemb, size_t __size)
+      |              ^~~~~~
+{
+  "passed": true,
+  "identity": {
+    "project_commit": "7ad0321568012e11427c5d57b14fabb578467999",
+    "backend": "sim",
+    "device": "EwokOS KUDA sim (CPU)",
+    "compute_capability": null,
+    "driver_api_version": null,
+    "toolkit_version": null,
+    "module": null,
+    "device_free_bytes": 8589934592,
+    "device_total_bytes": 8589934592,
+    "completed_launches": 0,
+    "upstream_commit": "aa3f0950dbe1b706a0bb88994633d80e05d470ce",
+    "module_sha256": "65e6ee5147707d8dda55c489626ac34d09e4f13518ee2da9791d278366924665",
+    "extensions": {
+      "_torch": {
+        "path": "/home/bhatt/kudapool-build/clean-rebuild.kOOoFGFJ/build/sim/_torch.so",
+        "sha256": "65e6ee5147707d8dda55c489626ac34d09e4f13518ee2da9791d278366924665"
+      },
+      "_vllm": {
+        "path": "/home/bhatt/kudapool-build/clean-rebuild.kOOoFGFJ/build/sim/_vllm.so",
+        "sha256": "dead2e3cd9b919d3681ab048caab2158dd6c52b79ba991985ac1ceca61e0b901"
+      }
+    },
+    "python": "3.12.3",
+    "system": "Linux",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "links_libcuda": false,
+    "contains_ku_symbols": true
+  },
+  "tests": 15,
+  "transcript": "test_byte_range_merging (kudapool.tests.test_resident_model.ResidentTiny.test_byte_range_merging) ... ok\ntest_engine_generation_limits_and_cancel (kudapool.tests.test_resident_model.ResidentTiny.test_engine_generation_limits_and_cancel) ... ok\ntest_initialization_allocation_failures_roll_back (kudapool.tests.test_resident_model.ResidentTiny.test_initialization_allocation_failures_roll_back) ... ok\ntest_neox_prefill_decode_matches_python_oracle (kudapool.tests.test_resident_model.ResidentTiny.test_neox_prefill_decode_matches_python_oracle) ... ok\ntest_pair_prefill_decode_matches_python_oracle (kudapool.tests.test_resident_model.ResidentTiny.test_pair_prefill_decode_matches_python_oracle) ... ok\ntest_prefix_cow_keeps_other_request_page_and_outputs (kudapool.tests.test_resident_model.ResidentTiny.test_prefix_cow_keeps_other_request_page_and_outputs) ... ok\ntest_byte_count_overflow (kudapool.tests.test_tensor_bounds.TensorBounds.test_byte_count_overflow) ... ok\ntest_element_count_and_stride_overflow (kudapool.tests.test_tensor_bounds.TensorBounds.test_element_count_and_stride_overflow) ... ok\ntest_inferred_shape_cannot_overflow (kudapool.tests.test_tensor_bounds.TensorBounds.test_inferred_shape_cannot_overflow) ... ok\ntest_quantized_view_rejects_invalid_layout (kudapool.tests.test_tensor_bounds.TensorBounds.test_quantized_view_rejects_invalid_layout) ... ok\ntest_slice_constant_time_at_large_step (kudapool.tests.test_tensor_bounds.TensorBounds.test_slice_constant_time_at_large_step) ... ok\ntest_arena_stats_are_live_and_aliases_share_allocation (kudapool.tests.test_tensor_storage.PythonStorage.test_arena_stats_are_live_and_aliases_share_allocation) ... ok\ntest_int64_values_survive_all_python_conversions (kudapool.tests.test_tensor_storage.PythonStorage.test_int64_values_survive_all_python_conversions) ... ok\ntest_mutable_and_readonly_memoryviews_are_copied (kudapool.tests.test_tensor_storage.PythonStorage.test_mutable_and_readonly_memoryviews_are_copied) ... ok\ntest_writing_bytes_keeps_aliases_and_preserves_original (kudapool.tests.test_tensor_storage.PythonStorage.test_writing_bytes_keeps_aliases_and_preserves_original) ... ok\n\n----------------------------------------------------------------------\nRan 15 tests in 0.227s\n\nOK\n"
+}
+/home/bhatt/kudapool-build/clean-rebuild.kOOoFGFJ/evidence/kudapool-report.html
+8e09794918abea5c8a470e89507034624cae59801d3d4d05d8dbec042eb1a7a4  /home/bhatt/kudapool-build/clean-rebuild.kOOoFGFJ/evidence/kudapool-report.html
+Clean public clone built the simulator, passed the tiny suite and regenerated the release report.
