@@ -9,7 +9,8 @@ TARGET_DIR = $(BUILD_DIR)
 # staged by projects/kuda)
 CFLAGS := -I../../include -Isrc $(CFLAGS)
 
-OBJS = $(patsubst src/%.c,$(ARCH)/src/%.o,$(wildcard src/*.c))
+# Only the Linux host build uses NVIDIA's driver headers.
+OBJS = $(patsubst src/%.c,$(ARCH)/src/%.o,$(filter-out src/device_cuda.c,$(wildcard src/*.c)))
 
 # The strong kuda_sim_module_ops descriptor (68 built-in kernels) lives in
 # kuda's ops/ single-source set, which libkuda.a deliberately does not carry

@@ -1486,6 +1486,13 @@ PyMODINIT_FUNC PyInit__torch(void)
     PyObject *m = PyModule_Create(&torchmodule);
     if (!m)
         return NULL;
+#ifdef TORCH_HOST_BUILD
+    extern PyMethodDef torch_host_methods[];
+    if (PyModule_AddFunctions(m, torch_host_methods) != 0) {
+        Py_DECREF(m);
+        return NULL;
+    }
+#endif
     PyModule_AddObject(m, "Tensor", Py_NewRef((PyObject *)&TensorType));
     PyModule_AddObject(m, "float32", Py_NewRef((PyObject *)&dtype_f32));
     PyModule_AddObject(m, "int64", Py_NewRef((PyObject *)&dtype_i64));

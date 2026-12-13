@@ -1,7 +1,11 @@
-"""Download or verify the pinned model and prompt assets."""
+"""KudaPool host diagnostics and asset verification."""
 
 import argparse
+import json
+import subprocess
 import sys
+
+from . import backend
 
 
 def main():
@@ -10,8 +14,21 @@ def main():
 
         return assets.main(sys.argv[2:])
     parser = argparse.ArgumentParser(prog="python -m kudapool", description=__doc__)
-    parser.add_argument("command", choices=["assets"])
-    parser.parse_args()
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("assets", help="download or verify locked assets")
+    doctor = commands.add_parser("doctor", help="check driver, device and extension identity")
+    check = commands.add_parser("check", help="run the synchronous backend smoke tests")
+    for target in (doctor, check):
+        target.add_argument("--backend", choices=backend.TARGETS, default="cuda-host")
+    check.add_argument("--suite", choices=["backend"], default="backend")
+    args = parser.parse_args()
+    try:
+        result = backend.run(args.backend, args.command == "check")
+    except (ImportError, OSError, RuntimeError, subprocess.SubprocessError) as error:
+        print(json.dumps({"passed": False, "requested": args.backend, "error": str(error)}))
+        return 1
+    print(json.dumps({"passed": True, **result}, indent=2, allow_nan=False))
+    return 0
 
 
 if __name__ == "__main__":

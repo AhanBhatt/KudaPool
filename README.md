@@ -5,8 +5,52 @@ and vLLM subsets. The separate C `libllm` engine already supports persistent
 device buffers. This checkout retains the [Apache 2.0 license](LICENSE) and
 history of [EwokOS projects](https://github.com/MisaZhu/ewokos.projects/tree/aa3f0950dbe1b706a0bb88994633d80e05d470ce).
 
-The [baseline](kudapool/BASELINE.md) records the original builds, inherited
-failures and tiny tests. See [PROJECT_STATE.md](PROJECT_STATE.md) for current scope.
+This first pass covers [the original tests and inherited failures](kudapool/BASELINE.md),
+asset verification and a native CUDA backend smoke test. The framework still
+uses upstream host storage and hybrid dispatch. The fixed arena, resident
+Qwen path, comparative benchmarks and release remain future work.
+See [PROJECT_STATE.md](PROJECT_STATE.md) for the current checkpoint.
+
+## Verify the native backend
+
+Use the Ubuntu 24.04 WSL2 prerequisites below, plus binutils, the Windows
+NVIDIA driver exposed to WSL, CUDA Toolkit 13.3, Compute Sanitizer and
+Nsight Systems. The native gate targets the RTX 5070 Laptop GPU at ordinal 0
+with compute capability 12.0. The tested system uses `/usr/local/cuda`
+and `/usr/lib/wsl/lib/libcuda.so.1`. Run from the repository root.
+
+```bash
+bash kudapool/scripts/setup-runtime.sh
+bash kudapool/scripts/check-backends.sh
+```
+
+This command builds both targets, runs the checks and prints the location
+of a fresh results directory. To run just one target, use the following
+commands. Substitute `sim` for `cuda-host` in all three commands for CPU
+simulation. The host probes need no downloaded model.
+
+```bash
+export PYTHON="$HOME/kudapool-build/venvs/runtime/bin/python"
+bash vLLM/scripts/build_host_modules.sh cuda-host
+"$PYTHON" -m kudapool doctor --backend cuda-host
+"$PYTHON" -m kudapool check --backend cuda-host --suite backend
+```
+
+The [host builder](vLLM/scripts/build_host_modules.sh) places `_torch.so` and
+`_vllm.so` in separate `sim/` and `cuda-host/` directories under the build root.
+The native module uses the [CUDA Driver API](PyTorch/libs/torch/src/device_cuda.c)
+and a fresh `sm_120` image from the shared [operator sources](kuda/scripts/ops_all.cu).
+The [KUDA adapter](PyTorch/libs/torch/src/device_kuda.c) supplies the simulator
+and preserves the EwokOS module-loading path. The [private interface](PyTorch/libs/torch/src/device_backend.h)
+keeps vendor headers out of the framework. Rebuild after moving the build
+directory because the native extension embeds its cubin path.
+
+The [backend check](kudapool/backend.py) verifies the extension, driver
+linkage, backend name, physical GPU and SM version. It checks all FP32
+outputs of two timed `vec_add` launches and requires an additional completed
+device launch for `torch.add`. This prevents a CPU implementation from
+passing on the strength of correct values alone. CUDA and SIM run in
+separate processes. The compatibility suites still exercise CPU operators.
 
 ## Reproduce the baseline
 
