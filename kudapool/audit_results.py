@@ -120,7 +120,7 @@ def audit_run(root, contract):
     return {"summary": s, "requests": requests, "h2d_bytes": h2d, "d2h_bytes": d2h,
             "module_sha256": identity["module_sha256"],
             "schedule_sha256": sha256(json.dumps(schedule, sort_keys=True).encode()).hexdigest(),
-            "cold_load_ns": env["cold_load_ns"], "startup": env["startup"],
+            "policy": env["policy"], "cold_load_ns": env["cold_load_ns"], "startup": env["startup"],
             "load_stats": env["load_stats"], "peak_logical_kv_bytes": max(
                 step["memory"]["logical_kv_used_bytes"] for step in steps)}
 
@@ -156,6 +156,38 @@ def audit(root, partial):
             entry["completed"] == captured[run]["summary"]["completed"] for run, entry in completions.items()),
             "run index does not reconcile with completed run summaries")
 
+    calibration_path = root / "calibration.json"
+    calibration = load(calibration_path) if calibration_path.is_file() else None
+    if calibration:
+        cal = captured["calibration-eager"]["summary"]
+        require(cal["completed"] == 64 and cal["warmup"]["completed"] == 8 and
+                calibration["mu"] == cal["completed_per_s"] and
+                calibration["arrival_rate"] == .7 * cal["completed_per_s"] and
+                calibration["request_timeout_s"] == max(120, 10 * cal["latency_p95_ns"] / 1e9),
+                "calibration rate or timeout was not locked to the completed development run")
+
+    natural_order = [f"{pair}-{mode}" for i, pair in enumerate(natural_pairs)
+                     for mode in (MODES if i % 2 == 0 else MODES[::-1])]
+    completed_natural = [r["run"] for r in index if r["status"] == "complete" and r["run"].startswith("natural-")]
+    require(completed_natural == natural_order[:len(completed_natural)], "natural mode order changed between seeds")
+    for seed, pair in zip(SEEDS, natural_pairs, strict=True):
+        for mode in MODES:
+            name = f"{pair}-{mode}"
+            if name not in captured:
+                continue
+            require(calibration is not None, f"{name}: missing frozen calibration")
+            run = captured[name]
+            arrival_file = load(root / f"arrivals-{seed}.json")
+            arrivals = arrival_file["arrival_ns_from_start"]
+            require(arrival_file["seed"] == seed and arrival_file["arrival_rate"] == calibration["arrival_rate"] and
+                    arrivals == arrival_trace(report_rows, seed=seed, rate=calibration["arrival_rate"]) and
+                    run["policy"].get("timeout") == calibration["request_timeout_s"],
+                    f"{name}: arrival RNG, rate or timeout differed from the frozen workload")
+            require(run["requests"].keys() == report_lengths.keys() == arrivals.keys() and all(
+                r["arrival_ns"] == arrivals[r["id"]] and r["prompt_tokens"] == report_lengths[r["id"]] and
+                (r["status"] != "completed" or r["generated_tokens"] == 32) for r in run["requests"].values()),
+                f"{name}: scheduled arrival trace changed")
+
     measured = {}
     for pair in shape_pairs + natural_pairs:
         if not all(f"{pair}-{mode}" in captured for mode in MODES):
@@ -170,17 +202,6 @@ def audit(root, partial):
                                           for run in (a, b) for r in run["requests"].values()),
                     f"{pair}: shape measurement missed the contract")
             require(a["schedule_sha256"] == b["schedule_sha256"], f"{pair}: controlled step schedule differed")
-        else:
-            seed = int(pair.removeprefix("natural-s"))
-            arrival_file = load(root / f"arrivals-{seed}.json")
-            arrivals = arrival_file["arrival_ns_from_start"]
-            require(arrival_file["seed"] == seed and arrivals == arrival_trace(
-                report_rows, seed=seed, rate=arrival_file["arrival_rate"]), f"{pair}: arrival RNG differed")
-            require(ids == report_lengths.keys() == arrivals.keys() and all(
-                r["arrival_ns"] == arrivals[r["id"]] and r["prompt_tokens"] == report_lengths[r["id"]] and
-                (r["status"] != "completed" or r["generated_tokens"] == 32)
-                for run in (a, b) for r in run["requests"].values()),
-                f"{pair}: scheduled arrival trace changed")
         for key in ids:
             require(a["requests"][key]["prompt_tokens"] == b["requests"][key]["prompt_tokens"],
                     f"{pair}: prompt length changed")
@@ -218,14 +239,8 @@ def audit(root, partial):
             require(captured[name]["summary"]["preemptions"] > 0 and
                     captured[name]["summary"]["recomputed_tokens"] > 0, f"{name}: no preemption/recomputation")
 
-    calibration = load(root / "calibration.json") if (root / "calibration.json").is_file() else None
     natural = {}
     if calibration:
-        cal = captured["calibration-eager"]["summary"]
-        require(cal["completed"] == 64 and cal["warmup"]["completed"] == 8 and
-                calibration["arrival_rate"] == .7 * cal["completed_per_s"] and
-                calibration["request_timeout_s"] == max(120, 10 * cal["latency_p95_ns"] / 1e9),
-                "calibration rate or timeout was not locked to the completed development run")
         for mode in MODES:
             spread = [captured[f"{pair}-{mode}"]["summary"]["ttft_p95_ns"] for pair in natural_pairs
                       if f"{pair}-{mode}" in captured]
