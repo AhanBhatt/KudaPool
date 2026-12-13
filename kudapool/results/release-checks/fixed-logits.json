@@ -1,0 +1,131 @@
+{
+  "passed": true,
+  "identity": {
+    "resident": {
+      "project_commit": "bfc176a219defe4cb59a51e213195304fb5d9976",
+      "backend": "cuda-host",
+      "device": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "compute_capability": [
+        12,
+        0
+      ],
+      "driver_api_version": 13030,
+      "toolkit_version": 13030,
+      "module": "/home/bhatt/kudapool-build/release-runtime/cuda-host/ops.cubin",
+      "device_free_bytes": 7336886272,
+      "device_total_bytes": 8546484224,
+      "completed_launches": 0,
+      "nvidia_driver": "610.74",
+      "driver_library": "/usr/lib/wsl/drivers/nvgbi.inf_amd64_a75c9964b9a4167f/libcuda.so.1.1",
+      "upstream_commit": "aa3f0950dbe1b706a0bb88994633d80e05d470ce",
+      "module_sha256": "eaf1dd6af5761214483b87c9397590d722f367e314e7eed85fcb4e032e13be72",
+      "extensions": {
+        "_torch": {
+          "path": "/home/bhatt/kudapool-build/release-runtime/cuda-host/_torch.so",
+          "sha256": "4d0c9de935c3a923b3336a85ff2db2de0a82073203426f6aefde67e80c721118"
+        },
+        "_vllm": {
+          "path": "/home/bhatt/kudapool-build/release-runtime/cuda-host/_vllm.so",
+          "sha256": "dead2e3cd9b919d3681ab048caab2158dd6c52b79ba991985ac1ceca61e0b901"
+        }
+      },
+      "python": "3.12.3",
+      "system": "Linux",
+      "kernel": "6.6.87.2-microsoft-standard-WSL2",
+      "links_libcuda": true,
+      "contains_ku_symbols": false
+    },
+    "eager": {
+      "project_commit": "bfc176a219defe4cb59a51e213195304fb5d9976",
+      "backend": "cuda-host",
+      "device": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "compute_capability": [
+        12,
+        0
+      ],
+      "driver_api_version": 13030,
+      "toolkit_version": 13030,
+      "module": "/home/bhatt/kudapool-build/release-runtime/cuda-host/ops.cubin",
+      "device_free_bytes": 7336886272,
+      "device_total_bytes": 8546484224,
+      "completed_launches": 0,
+      "nvidia_driver": "610.74",
+      "driver_library": "/usr/lib/wsl/drivers/nvgbi.inf_amd64_a75c9964b9a4167f/libcuda.so.1.1",
+      "upstream_commit": "aa3f0950dbe1b706a0bb88994633d80e05d470ce",
+      "module_sha256": "eaf1dd6af5761214483b87c9397590d722f367e314e7eed85fcb4e032e13be72",
+      "extensions": {
+        "_torch": {
+          "path": "/home/bhatt/kudapool-build/release-runtime/cuda-host/_torch.so",
+          "sha256": "4d0c9de935c3a923b3336a85ff2db2de0a82073203426f6aefde67e80c721118"
+        },
+        "_vllm": {
+          "path": "/home/bhatt/kudapool-build/release-runtime/cuda-host/_vllm.so",
+          "sha256": "dead2e3cd9b919d3681ab048caab2158dd6c52b79ba991985ac1ceca61e0b901"
+        }
+      },
+      "python": "3.12.3",
+      "system": "Linux",
+      "kernel": "6.6.87.2-microsoft-standard-WSL2",
+      "links_libcuda": true,
+      "contains_ku_symbols": false
+    }
+  },
+  "pointwise_atol": 0.0001,
+  "pointwise_rtol": 0.0001,
+  "comparisons": [
+    {
+      "id": "dolly-3610",
+      "step": 0,
+      "values": 151936,
+      "max_abs": 0.0,
+      "top1": 438,
+      "eager_sha256": "ab225006b54f8cbf7ef7bb680a0f9fc9c178464fb696039798eda5dc26b5f50a",
+      "resident_sha256": "ab225006b54f8cbf7ef7bb680a0f9fc9c178464fb696039798eda5dc26b5f50a"
+    },
+    {
+      "id": "dolly-3610",
+      "step": 1,
+      "values": 151936,
+      "max_abs": 0.0,
+      "top1": 279,
+      "eager_sha256": "e927c67c4957b559418b47f87cd6301495df03af4aa1539128b8897d6aef512f",
+      "resident_sha256": "e927c67c4957b559418b47f87cd6301495df03af4aa1539128b8897d6aef512f"
+    },
+    {
+      "id": "dolly-3610",
+      "step": 2,
+      "values": 151936,
+      "max_abs": 0.0,
+      "top1": 2265,
+      "eager_sha256": "daf54b3f5d31d0717b08fedeba53bc6f1eda814a1992b0523e688f584ebcdf91",
+      "resident_sha256": "daf54b3f5d31d0717b08fedeba53bc6f1eda814a1992b0523e688f584ebcdf91"
+    },
+    {
+      "id": "dolly-8466",
+      "step": 0,
+      "values": 151936,
+      "max_abs": 0.0,
+      "top1": 9454,
+      "eager_sha256": "8ba3fb58866c36688f2a0c3b6d3078553eaac5fc7bbd6b17f9c2c5b061c6c5cc",
+      "resident_sha256": "8ba3fb58866c36688f2a0c3b6d3078553eaac5fc7bbd6b17f9c2c5b061c6c5cc"
+    },
+    {
+      "id": "dolly-8466",
+      "step": 1,
+      "values": 151936,
+      "max_abs": 0.0,
+      "top1": 11,
+      "eager_sha256": "78ee8899fc76039cda769882809856573700ef3d78cecc11839602bfde1e5045",
+      "resident_sha256": "78ee8899fc76039cda769882809856573700ef3d78cecc11839602bfde1e5045"
+    },
+    {
+      "id": "dolly-8466",
+      "step": 2,
+      "values": 151936,
+      "max_abs": 0.0,
+      "top1": 279,
+      "eager_sha256": "a2b08c50fdc52633dc1ce4db25b157ac086a56ecb870400790d63297453b11ab",
+      "resident_sha256": "a2b08c50fdc52633dc1ce4db25b157ac086a56ecb870400790d63297453b11ab"
+    }
+  ]
+}

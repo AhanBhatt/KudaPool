@@ -1,0 +1,34 @@
+{
+  "passed": true,
+  "identity": {
+    "project_commit": "bfc176a219defe4cb59a51e213195304fb5d9976",
+    "backend": "sim",
+    "device": "EwokOS KUDA sim (CPU)",
+    "compute_capability": null,
+    "driver_api_version": null,
+    "toolkit_version": null,
+    "module": null,
+    "device_free_bytes": 8589934592,
+    "device_total_bytes": 8589934592,
+    "completed_launches": 0,
+    "upstream_commit": "aa3f0950dbe1b706a0bb88994633d80e05d470ce",
+    "module_sha256": "6248fbc91e9f4078cf40ebac6b3d35cef70d52fef4116d71e9c897511034309f",
+    "extensions": {
+      "_torch": {
+        "path": "/home/bhatt/kudapool-build/v1-checks/sim/_torch.so",
+        "sha256": "6248fbc91e9f4078cf40ebac6b3d35cef70d52fef4116d71e9c897511034309f"
+      },
+      "_vllm": {
+        "path": "/home/bhatt/kudapool-build/v1-checks/sim/_vllm.so",
+        "sha256": "dead2e3cd9b919d3681ab048caab2158dd6c52b79ba991985ac1ceca61e0b901"
+      }
+    },
+    "python": "3.12.3",
+    "system": "Linux",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "links_libcuda": false,
+    "contains_ku_symbols": true
+  },
+  "tests": 15,
+  "transcript": "test_byte_range_merging (kudapool.tests.test_resident_model.ResidentTiny.test_byte_range_merging) ... ok\ntest_engine_generation_limits_and_cancel (kudapool.tests.test_resident_model.ResidentTiny.test_engine_generation_limits_and_cancel) ... ok\ntest_initialization_allocation_failures_roll_back (kudapool.tests.test_resident_model.ResidentTiny.test_initialization_allocation_failures_roll_back) ... ok\ntest_neox_prefill_decode_matches_python_oracle (kudapool.tests.test_resident_model.ResidentTiny.test_neox_prefill_decode_matches_python_oracle) ... ok\ntest_pair_prefill_decode_matches_python_oracle (kudapool.tests.test_resident_model.ResidentTiny.test_pair_prefill_decode_matches_python_oracle) ... ok\ntest_prefix_cow_keeps_other_request_page_and_outputs (kudapool.tests.test_resident_model.ResidentTiny.test_prefix_cow_keeps_other_request_page_and_outputs) ... ok\ntest_byte_count_overflow (kudapool.tests.test_tensor_bounds.TensorBounds.test_byte_count_overflow) ... ok\ntest_element_count_and_stride_overflow (kudapool.tests.test_tensor_bounds.TensorBounds.test_element_count_and_stride_overflow) ... ok\ntest_inferred_shape_cannot_overflow (kudapool.tests.test_tensor_bounds.TensorBounds.test_inferred_shape_cannot_overflow) ... ok\ntest_quantized_view_rejects_invalid_layout (kudapool.tests.test_tensor_bounds.TensorBounds.test_quantized_view_rejects_invalid_layout) ... ok\ntest_slice_constant_time_at_large_step (kudapool.tests.test_tensor_bounds.TensorBounds.test_slice_constant_time_at_large_step) ... ok\ntest_arena_stats_are_live_and_aliases_share_allocation (kudapool.tests.test_tensor_storage.PythonStorage.test_arena_stats_are_live_and_aliases_share_allocation) ... ok\ntest_int64_values_survive_all_python_conversions (kudapool.tests.test_tensor_storage.PythonStorage.test_int64_values_survive_all_python_conversions) ... ok\ntest_mutable_and_readonly_memoryviews_are_copied (kudapool.tests.test_tensor_storage.PythonStorage.test_mutable_and_readonly_memoryviews_are_copied) ... ok\ntest_writing_bytes_keeps_aliases_and_preserves_original (kudapool.tests.test_tensor_storage.PythonStorage.test_writing_bytes_keeps_aliases_and_preserves_original) ... ok\n\n----------------------------------------------------------------------\nRan 15 tests in 0.391s\n\nOK\n"
+}

@@ -12,6 +12,10 @@ on the RTX 5070. The [benchmark results](kudapool/results/BENCHMARK.md) cover
 the shape sweep, the three natural-prompt comparisons and all six KV pressure runs.
 See the [reproduction guide](kudapool/RELEASE.md) for commands and evidence layout.
 
+The [v1.0 release page](https://github.com/AhanBhatt/KudaPool/releases/tag/v1.0)
+is the download location for the standalone report, recorded demo, raw
+evidence, and focused upstream patch series.
+
 ## Supported scope
 
 The resident path runs the pinned Qwen2.5-0.5B-Instruct checkpoint in FP32
@@ -91,6 +95,13 @@ reservation and after release. [Arena verification](kudapool/results/arena/verif
 The backend test script also exercises alias lifetimes, exact copy and
 transfer counts, mutable Python buffer ownership, strided device copies and
 10,000 allocation and release cycles on each backend. [Storage verification](kudapool/results/storage/verification.txt)
+
+Native tiny-model memcheck and initcheck reported zero errors. The real
+model matched all 512 top tokens against the CPU FP32 reference, with a
+maximum relative L2 error of `7.05e-6` and a maximum absolute error of
+`1.06e-4`. The native 3,072 and 4,096 MiB arenas completed the same probe
+with identical output IDs. The 2,048 MiB plan rejected the model up front.
+[Native checks](kudapool/results/release-checks) · [Real-model correctness](kudapool/results/qwen/qwen_correctness.json)
 
 The 12 MiB KV pool forced 16 preemptions and 4,096 recomputed tokens in each
 pressure run. The 48 and 192 MiB runs recorded no preemptions. In all three

@@ -35,7 +35,9 @@ near eager throughput even when residents receive their first tokens earlier.
 ```bash
 mkdir -p "$KUDAPOOL_BUILD/checks"
 for tool in memcheck initcheck; do
-  compute-sanitizer --tool "$tool" --error-exitcode 1 \
+  options=()
+  if [[ "$tool" == memcheck ]]; then options+=(--leak-check full); fi
+  compute-sanitizer --tool "$tool" "${options[@]}" --error-exitcode 1 \
     "$PYTHON" -m kudapool check --backend cuda-host --suite tiny \
     > "$KUDAPOOL_BUILD/checks/tiny-$tool.txt" 2>&1
 done
@@ -59,6 +61,19 @@ The model budget check requires 512 MiB of device-wide free memory beyond the
 selected arena size after driver and module warm-up. The live ledger tracks
 KudaPool's reservation and suballocations. Whole-device observations also
 reflect CUDA context storage, driver modules, the compositor and other users.
+
+On the RTX 5070, the model rejected 2,048 MiB before starting inference.
+The 3,072 and 4,096 MiB arenas both completed the probe with token IDs
+`[90, 39572]` and recovered the reservation on teardown. Across the six
+fixed-schedule eager/resident vectors, all 911,616 logits were identical.
+[Arena budget evidence](results/release-checks/budgets.json) · [Logit comparison](results/release-checks/fixed-logits.json)
+
+The original vLLM operator policy with the CUDA adapter completed the two
+measured 8-token requests in 20.07 and 20.29 seconds, with 11,296 CUDA
+launches per request. These requests had 33 and 42 input tokens and used the
+original hybrid CPU/device operator composition. The locked residency
+comparison uses the shared-kernel eager and resident modes.
+[Original-policy measurements](results/release-checks/upstream-policy.json)
 
 ## Reproduce the EwokOS guest
 

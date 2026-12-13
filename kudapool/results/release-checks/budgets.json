@@ -1,0 +1,416 @@
+{
+  "passed": true,
+  "budgets": [
+    {
+      "arena_mib": 2048,
+      "accepted": false,
+      "reason": "model reservation needs 2731105792 bytes, arena has 2147483648"
+    },
+    {
+      "arena_mib": 3072,
+      "accepted": true,
+      "identity": {
+        "project_commit": "bfc176a219defe4cb59a51e213195304fb5d9976",
+        "backend": "cuda-host",
+        "device": "NVIDIA GeForce RTX 5070 Laptop GPU",
+        "compute_capability": [
+          12,
+          0
+        ],
+        "driver_api_version": 13030,
+        "toolkit_version": 13030,
+        "module": "/home/bhatt/kudapool-build/release-runtime/cuda-host/ops.cubin",
+        "device_free_bytes": 7336886272,
+        "device_total_bytes": 8546484224,
+        "completed_launches": 0,
+        "nvidia_driver": "610.74",
+        "driver_library": "/usr/lib/wsl/drivers/nvgbi.inf_amd64_a75c9964b9a4167f/libcuda.so.1.1",
+        "upstream_commit": "aa3f0950dbe1b706a0bb88994633d80e05d470ce",
+        "module_sha256": "eaf1dd6af5761214483b87c9397590d722f367e314e7eed85fcb4e032e13be72",
+        "extensions": {
+          "_torch": {
+            "path": "/home/bhatt/kudapool-build/release-runtime/cuda-host/_torch.so",
+            "sha256": "4d0c9de935c3a923b3336a85ff2db2de0a82073203426f6aefde67e80c721118"
+          },
+          "_vllm": {
+            "path": "/home/bhatt/kudapool-build/release-runtime/cuda-host/_vllm.so",
+            "sha256": "dead2e3cd9b919d3681ab048caab2158dd6c52b79ba991985ac1ceca61e0b901"
+          }
+        },
+        "python": "3.12.3",
+        "system": "Linux",
+        "kernel": "6.6.87.2-microsoft-standard-WSL2",
+        "links_libcuda": true,
+        "contains_ku_symbols": false
+      },
+      "startup": {
+        "device_free_before_reserve": 7336886272,
+        "device_total_bytes": 8546484224,
+        "released_probe_bytes": 12
+      },
+      "ledger_loaded": {
+        "arena_reserved_bytes": 3221225472,
+        "live_payload_bytes": 2731105792,
+        "live_aligned_bytes": 2731105792,
+        "free_bytes": 490119680,
+        "largest_free_span_bytes": 490119680,
+        "peak_live_bytes": 2731105792,
+        "logical_kv_used_bytes": 0,
+        "kv_reserved_bytes": 201326592,
+        "suballocation_count": 293,
+        "device_allocation_count": 1,
+        "rejected_allocation_count": 0,
+        "cpu_fallback_count": 0,
+        "bytes_by_category": {
+          "weights": 1976131072,
+          "kv": 201326592,
+          "workspace": 536870912,
+          "metadata": 16777216,
+          "alignment": 0
+        },
+        "h2d_bytes": {
+          "weights": 1976131072,
+          "kv": 0,
+          "workspace": 0,
+          "metadata": 524288,
+          "alignment": 0
+        },
+        "d2h_bytes": {
+          "weights": 0,
+          "kv": 0,
+          "workspace": 0,
+          "metadata": 0,
+          "alignment": 0
+        },
+        "d2d_bytes": {
+          "weights": 0,
+          "kv": 0,
+          "workspace": 0,
+          "metadata": 0,
+          "alignment": 0
+        },
+        "h2d_calls": {
+          "weights": 290,
+          "kv": 0,
+          "workspace": 0,
+          "metadata": 2,
+          "alignment": 0
+        },
+        "d2h_calls": {
+          "weights": 0,
+          "kv": 0,
+          "workspace": 0,
+          "metadata": 0,
+          "alignment": 0
+        },
+        "d2d_calls": {
+          "weights": 0,
+          "kv": 0,
+          "workspace": 0,
+          "metadata": 0,
+          "alignment": 0
+        }
+      },
+      "ledger_after_inference": {
+        "arena_reserved_bytes": 3221225472,
+        "live_payload_bytes": 2731105792,
+        "live_aligned_bytes": 2731105792,
+        "free_bytes": 490119680,
+        "largest_free_span_bytes": 490119680,
+        "peak_live_bytes": 2731105792,
+        "logical_kv_used_bytes": 0,
+        "kv_reserved_bytes": 201326592,
+        "suballocation_count": 293,
+        "device_allocation_count": 1,
+        "rejected_allocation_count": 0,
+        "cpu_fallback_count": 0,
+        "bytes_by_category": {
+          "weights": 1976131072,
+          "kv": 201326592,
+          "workspace": 536870912,
+          "metadata": 16777216,
+          "alignment": 0
+        },
+        "h2d_bytes": {
+          "weights": 1976131072,
+          "kv": 0,
+          "workspace": 0,
+          "metadata": 531488,
+          "alignment": 0
+        },
+        "d2h_bytes": {
+          "weights": 0,
+          "kv": 0,
+          "workspace": 0,
+          "metadata": 16,
+          "alignment": 0
+        },
+        "d2d_bytes": {
+          "weights": 0,
+          "kv": 0,
+          "workspace": 0,
+          "metadata": 0,
+          "alignment": 0
+        },
+        "h2d_calls": {
+          "weights": 290,
+          "kv": 0,
+          "workspace": 0,
+          "metadata": 26,
+          "alignment": 0
+        },
+        "d2h_calls": {
+          "weights": 0,
+          "kv": 0,
+          "workspace": 0,
+          "metadata": 4,
+          "alignment": 0
+        },
+        "d2d_calls": {
+          "weights": 0,
+          "kv": 0,
+          "workspace": 0,
+          "metadata": 0,
+          "alignment": 0
+        }
+      },
+      "whole_device_free_loaded_bytes": 4115660800,
+      "whole_device_free_after_release_bytes": 7336886272,
+      "prompt_id": "dolly-3610",
+      "output_ids": [
+        90,
+        39572
+      ],
+      "result": {
+        "offered": 1,
+        "completed": 1,
+        "cancelled": 0,
+        "rejected": 0,
+        "timeouts": 0,
+        "elapsed_s": 0.155883975,
+        "completed_per_s": 6.415027587024259,
+        "generated_tokens": 2,
+        "generated_tokens_per_s": 12.830055174048518,
+        "ttft_p50_ns": 134644718,
+        "ttft_range_ns": [
+          134644718,
+          134644718
+        ],
+        "ttft_p95_ns": 134644718,
+        "latency_p95_ns": 155851666,
+        "latency_p50_ns": 155851666,
+        "latency_range_ns": [
+          155851666,
+          155851666
+        ],
+        "preemptions": 0,
+        "recomputed_tokens": 0,
+        "step_p50_ns": 39094602,
+        "steps": 4
+      }
+    },
+    {
+      "arena_mib": 4096,
+      "accepted": true,
+      "identity": {
+        "project_commit": "bfc176a219defe4cb59a51e213195304fb5d9976",
+        "backend": "cuda-host",
+        "device": "NVIDIA GeForce RTX 5070 Laptop GPU",
+        "compute_capability": [
+          12,
+          0
+        ],
+        "driver_api_version": 13030,
+        "toolkit_version": 13030,
+        "module": "/home/bhatt/kudapool-build/release-runtime/cuda-host/ops.cubin",
+        "device_free_bytes": 7336886272,
+        "device_total_bytes": 8546484224,
+        "completed_launches": 0,
+        "nvidia_driver": "610.74",
+        "driver_library": "/usr/lib/wsl/drivers/nvgbi.inf_amd64_a75c9964b9a4167f/libcuda.so.1.1",
+        "upstream_commit": "aa3f0950dbe1b706a0bb88994633d80e05d470ce",
+        "module_sha256": "eaf1dd6af5761214483b87c9397590d722f367e314e7eed85fcb4e032e13be72",
+        "extensions": {
+          "_torch": {
+            "path": "/home/bhatt/kudapool-build/release-runtime/cuda-host/_torch.so",
+            "sha256": "4d0c9de935c3a923b3336a85ff2db2de0a82073203426f6aefde67e80c721118"
+          },
+          "_vllm": {
+            "path": "/home/bhatt/kudapool-build/release-runtime/cuda-host/_vllm.so",
+            "sha256": "dead2e3cd9b919d3681ab048caab2158dd6c52b79ba991985ac1ceca61e0b901"
+          }
+        },
+        "python": "3.12.3",
+        "system": "Linux",
+        "kernel": "6.6.87.2-microsoft-standard-WSL2",
+        "links_libcuda": true,
+        "contains_ku_symbols": false
+      },
+      "startup": {
+        "device_free_before_reserve": 7336886272,
+        "device_total_bytes": 8546484224,
+        "released_probe_bytes": 12
+      },
+      "ledger_loaded": {
+        "arena_reserved_bytes": 4294967296,
+        "live_payload_bytes": 2731105792,
+        "live_aligned_bytes": 2731105792,
+        "free_bytes": 1563861504,
+        "largest_free_span_bytes": 1563861504,
+        "peak_live_bytes": 2731105792,
+        "logical_kv_used_bytes": 0,
+        "kv_reserved_bytes": 201326592,
+        "suballocation_count": 293,
+        "device_allocation_count": 1,
+        "rejected_allocation_count": 0,
+        "cpu_fallback_count": 0,
+        "bytes_by_category": {
+          "weights": 1976131072,
+          "kv": 201326592,
+          "workspace": 536870912,
+          "metadata": 16777216,
+          "alignment": 0
+        },
+        "h2d_bytes": {
+          "weights": 1976131072,
+          "kv": 0,
+          "workspace": 0,
+          "metadata": 524288,
+          "alignment": 0
+        },
+        "d2h_bytes": {
+          "weights": 0,
+          "kv": 0,
+          "workspace": 0,
+          "metadata": 0,
+          "alignment": 0
+        },
+        "d2d_bytes": {
+          "weights": 0,
+          "kv": 0,
+          "workspace": 0,
+          "metadata": 0,
+          "alignment": 0
+        },
+        "h2d_calls": {
+          "weights": 290,
+          "kv": 0,
+          "workspace": 0,
+          "metadata": 2,
+          "alignment": 0
+        },
+        "d2h_calls": {
+          "weights": 0,
+          "kv": 0,
+          "workspace": 0,
+          "metadata": 0,
+          "alignment": 0
+        },
+        "d2d_calls": {
+          "weights": 0,
+          "kv": 0,
+          "workspace": 0,
+          "metadata": 0,
+          "alignment": 0
+        }
+      },
+      "ledger_after_inference": {
+        "arena_reserved_bytes": 4294967296,
+        "live_payload_bytes": 2731105792,
+        "live_aligned_bytes": 2731105792,
+        "free_bytes": 1563861504,
+        "largest_free_span_bytes": 1563861504,
+        "peak_live_bytes": 2731105792,
+        "logical_kv_used_bytes": 0,
+        "kv_reserved_bytes": 201326592,
+        "suballocation_count": 293,
+        "device_allocation_count": 1,
+        "rejected_allocation_count": 0,
+        "cpu_fallback_count": 0,
+        "bytes_by_category": {
+          "weights": 1976131072,
+          "kv": 201326592,
+          "workspace": 536870912,
+          "metadata": 16777216,
+          "alignment": 0
+        },
+        "h2d_bytes": {
+          "weights": 1976131072,
+          "kv": 0,
+          "workspace": 0,
+          "metadata": 531488,
+          "alignment": 0
+        },
+        "d2h_bytes": {
+          "weights": 0,
+          "kv": 0,
+          "workspace": 0,
+          "metadata": 16,
+          "alignment": 0
+        },
+        "d2d_bytes": {
+          "weights": 0,
+          "kv": 0,
+          "workspace": 0,
+          "metadata": 0,
+          "alignment": 0
+        },
+        "h2d_calls": {
+          "weights": 290,
+          "kv": 0,
+          "workspace": 0,
+          "metadata": 26,
+          "alignment": 0
+        },
+        "d2h_calls": {
+          "weights": 0,
+          "kv": 0,
+          "workspace": 0,
+          "metadata": 4,
+          "alignment": 0
+        },
+        "d2d_calls": {
+          "weights": 0,
+          "kv": 0,
+          "workspace": 0,
+          "metadata": 0,
+          "alignment": 0
+        }
+      },
+      "whole_device_free_loaded_bytes": 3041918976,
+      "whole_device_free_after_release_bytes": 7336886272,
+      "prompt_id": "dolly-3610",
+      "output_ids": [
+        90,
+        39572
+      ],
+      "result": {
+        "offered": 1,
+        "completed": 1,
+        "cancelled": 0,
+        "rejected": 0,
+        "timeouts": 0,
+        "elapsed_s": 0.169002206,
+        "completed_per_s": 5.9170825261298665,
+        "generated_tokens": 2,
+        "generated_tokens_per_s": 11.834165052259733,
+        "ttft_p50_ns": 146047473,
+        "ttft_range_ns": [
+          146047473,
+          146047473
+        ],
+        "ttft_p95_ns": 146047473,
+        "latency_p95_ns": 168965957,
+        "latency_p50_ns": 168965957,
+        "latency_range_ns": [
+          168965957,
+          168965957
+        ],
+        "preemptions": 0,
+        "recomputed_tokens": 0,
+        "step_p50_ns": 41105028,
+        "steps": 4
+      }
+    }
+  ]
+}
