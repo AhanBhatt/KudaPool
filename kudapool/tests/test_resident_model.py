@@ -4,6 +4,7 @@ from array import array
 from math import isfinite, prod
 import os
 import unittest
+from unittest.mock import patch
 
 import _torch
 import helpers
@@ -102,6 +103,47 @@ class ResidentTiny(unittest.TestCase):
     def test_byte_range_merging(self):
         self.assertEqual(merge_ranges([(1, 4, 4), (1, 0, 6), (1, 16, 1), (2, 0, 4)]),
                          [(1, 0, 8), (1, 16, 1), (2, 0, 4)])
+
+    def test_initialization_allocation_failures_roll_back(self):
+        backend = os.environ.get("TEST_BACKEND", "sim")
+        cfg, weights = load_model(helpers.NPZ)
+        cfg.tie_embeddings = True
+        del weights["lm_head.weight"]
+        settings, plan = tiny_plan(cfg, weights, backend)
+        weight = _torch._resident_weight
+        reserve = _torch._arena_alloc
+        threshold = len(weights) + 3  # Weight storage, KV, workspace and metadata.
+        for ordinal in range(1, threshold + 1):
+            with self.subTest(allocation=ordinal):
+                count = 0
+
+                def allocate(fn, *args):
+                    nonlocal count
+                    count += 1
+                    if count == ordinal:
+                        raise MemoryError("injected initialization allocation failure")
+                    return fn(*args)
+
+                with (patch.object(_torch, "_resident_weight", side_effect=lambda t: allocate(weight, t)),
+                      patch.object(_torch, "_arena_alloc", side_effect=lambda *a: allocate(reserve, *a)),
+                      self.assertRaisesRegex(MemoryError, "injected initialization allocation failure")):
+                    ResidentModel(cfg, weights, settings, plan)
+                self.assertEqual(count, ordinal)
+                with self.assertRaises(RuntimeError):
+                    _torch._arena_stats()
+                _torch._arena_open(plan["arena_reserved_bytes"])
+                try:
+                    empty = _torch._arena_stats()
+                    self.assertEqual(empty["suballocation_count"], 0)
+                    self.assertEqual(empty["free_bytes"], empty["arena_reserved_bytes"])
+                finally:
+                    _torch._arena_close()
+        model = ResidentModel(cfg, weights, settings, plan)
+        try:
+            self.assertEqual(len(model.allocation_map()), threshold)
+            self.assertEqual(model.w["lm_head.weight"], model.w["embed_tokens.weight"])
+        finally:
+            model.close()
 
     def test_engine_generation_limits_and_cancel(self):
         backend = os.environ.get("TEST_BACKEND", "sim")

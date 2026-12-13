@@ -1,0 +1,44 @@
+import assert from "node:assert/strict";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { chromium } from "playwright";
+
+const [input, screenshot] = process.argv.slice(2);
+if (!input) throw new Error("Usage: npm run check -- REPORT.html [SCREENSHOT.png]");
+const browser = await chromium.launch({channel: "chrome", headless: true});
+try {
+  const page = await browser.newPage({viewport: {width: 1360, height: 1000}, offline: true});
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto(pathToFileURL(resolve(input)).href);
+  await page.locator("#timeline .lane").first().waitFor();
+  assert.match(await page.locator("#identity").textContent(), /RTX 5070/);
+  assert.equal(await page.locator("section.panel").count(), 6);
+  assert.ok(await page.locator("#plot circle").count() > 1);
+  const start = await page.locator("#cursor").textContent();
+  await page.locator("#slider").focus();
+  await page.keyboard.press("End");
+  assert.notEqual(await page.locator("#cursor").textContent(), start);
+  assert.match(await page.locator("#raw").textContent(), /memory/);
+  await page.locator("#arena button").first().click();
+  assert.match(await page.locator("#raw").textContent(), /offset_bytes/);
+  await page.selectOption("#budget", "12");
+  const labels = await page.locator("#run option").allTextContents();
+  assert.ok(labels.length && labels.every(label => label.includes("12 MiB")));
+  await page.selectOption("#run", "pressure-12-cancel-resident");
+  assert.match(await page.locator("#comparison").textContent(), /16 preemptions.*8 cancellations/);
+  await page.selectOption("#budget", "");
+  if (await page.locator("#run option[value=profile-resident]").count()) {
+    await page.selectOption("#run", "profile-resident");
+    assert.match(await page.locator("#transfer-caption").textContent(), /Measured H2D 9\.6 KiB.*Measured D2H 64 B/);
+    assert.match(await page.locator("#comparison").textContent(), /15\.00 GiB/);
+  }
+  await page.selectOption("#budget", "12");
+  if (screenshot) await page.screenshot({path: screenshot, fullPage: true});
+  await page.setViewportSize({width: 390, height: 900});
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  assert.deepEqual(errors, []);
+  console.log("Recorded report rendered on Chrome and passed keyboard, budget and narrow-screen checks.");
+} finally {
+  await browser.close();
+}

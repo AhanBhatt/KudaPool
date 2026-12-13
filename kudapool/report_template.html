@@ -25,7 +25,7 @@ h1{font-size:clamp(1.9rem,5vw,3.35rem);letter-spacing:-.065em;margin:0;line-heig
 <section class="panel wide"><h2>Host and device transfers</h2><p class="subtitle" id="transfer-caption"></p><svg class="plot" id="plot" viewBox="0 0 920 165" role="img" aria-label="H2D and D2H bytes by measured engine step"></svg><div class="legend" id="transfer-key"></div></section>
 <section class="panel"><h2>Request timelines</h2><div class="subtitle" id="request-label"></div><div class="timeline" id="timeline"></div><div class="legend" id="time-key" style="margin-top:12px"></div></section>
 <section class="panel"><h2>Matched execution modes</h2><div id="comparison"></div></section>
-<section class="panel wide"><h2>Evidence for this run</h2><p id="evidence" class="subtitle"></p><details><summary>Inspect selected step or allocation</summary><pre id="raw"></pre></details></section>
+<section class="panel wide"><h2>Evidence for this run</h2><p id="evidence" class="subtitle"></p><details><summary>Inspect selected step or allocation</summary><pre id="raw"></pre></details><p class="subtitle"><a href="https://github.com/AhanBhatt/KudaPool/releases/tag/v1.0">Source, raw records and Nsight captures</a></p></section>
 </div>
 </main>
 <script type="application/octet-stream" id="dataset">%%KUDAPOOL_RECORDS%%</script>
@@ -37,6 +37,7 @@ const categories = ["Weights","KV pool","Workspace","Metadata"];
 const bytes = n => n >= 2**30 ? (n / 2**30).toFixed(2) + " GiB" :
   n >= 2**20 ? (n / 2**20).toFixed(1) + " MiB" : n >= 1024 ? (n / 1024).toFixed(1) + " KiB" : n + " B";
 const millis = n => n == null ? "—" : (n / 1e6).toFixed(1) + " ms";
+const msRange = pair => pair ? pair.map(millis).join(" – ") : "—";
 const tot = obj => Object.values(obj).reduce((a,b) => a+b,0);
 const svgns = "http://www.w3.org/2000/svg";
 let data, run, cursor=0, timer=null;
@@ -44,7 +45,7 @@ function node(tag, text, cls) { const el=document.createElement(tag); if(text!=n
 function svg(tag, attrs, text) { const el=document.createElementNS(svgns,tag); for(const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);if(text!=null)el.textContent=text;return el; }
 function key(label,color) { const wrap=node("span");const sw=node("i",null,"key");sw.style.background=color;wrap.append(sw,label);return wrap; }
 function select(i) { cursor=Math.max(0,Math.min(i,run.steps.length-1));$("slider").value=cursor;drawStep(); }
-function runLabel(id) { const p=id.split("-");if(p[0]==="shape")return p[1]+" input tokens · "+p[2].slice(1)+" active · "+p[3];if(p[0]==="natural")return "Dolly replay · seed "+p[1].slice(1)+" · "+p[2];return "KV pressure · "+p[1]+" MiB · "+(p[2]==="cancel"?"with cancellation":"finish all"); }
+function runLabel(id) { const p=id.split("-");if(p[0]==="shape")return p[1]+" input tokens · "+p[2].slice(1)+" active · "+p[3];if(p[0]==="natural")return "Dolly replay · seed "+p[1].slice(1)+" · "+p[2];if(p[0]==="profile")return "Nsight trace · "+p[1];return "KV pressure · "+p[1]+" MiB · "+(p[2]==="cancel"?"with cancellation":"finish all"); }
 function populate() {
   const chosen=$("budget").value;
   const visible=data.runs.filter(r=>!chosen||String(r.settings.kv_mib)===chosen);
@@ -58,8 +59,10 @@ function pick() {
   $("identity").textContent="Qwen2.5-0.5B-Instruct · FP32 · "+b.device+" · driver "+b.driver;
   const s=run.summary;
   $("header-metrics").replaceChildren(...[
-    ["Completed",s.completed+" / "+s.offered],["Generated tokens/s",s.generated_tokens_per_s.toFixed(2)],
-    ["Median time to first token",millis(s.ttft_p50_ns)],["Runtime-owned reservation",bytes(run.setup.arena_reserved_bytes)],
+    ["Completed",s.completed+" / "+s.offered],
+    run.profiled?["CUDA trace steps",s.steps]:["Generated tokens/s",s.generated_tokens_per_s.toFixed(2)],
+    run.profiled?["Trace H2D",bytes(tot(run.transfers.h2d_bytes))]:["Median time to first token",millis(s.ttft_p50_ns)],
+    ["Runtime-owned reservation",bytes(run.setup.arena_reserved_bytes)],
   ].map(([label,value])=>{const d=node("div",null,"stat");d.append(node("span",label),node("b",value));return d;}));
   arena();
   compare();
@@ -73,7 +76,8 @@ function arena() {
     b.onclick=()=>inspect(m);return b;
   }));
   $("arena-key").replaceChildren(...run.map.map(m=>key(categories[m.category]+" "+bytes(m.aligned_bytes),colors[m.category])),key("Free "+bytes(run.setup.free_bytes),"#0f1820"));
-  $("memory-label").textContent=bytes(run.setup.live_aligned_bytes)+" live within "+bytes(cap)+" reserved";
+  $("memory-label").textContent=bytes(run.setup.live_aligned_bytes)+" live within "+bytes(cap)+" reserved · "+
+    bytes(run.startup.device_free_before_reserve)+" of "+bytes(run.startup.device_total_bytes)+" whole-device memory free before reservation";
 }
 function drawStep() {
   const step=run.steps[cursor];
@@ -135,7 +139,7 @@ function timeline() {
   const finish=Math.max(...displayed.map(id=>byId.get(id).completed_ns),end);
   const position=t=>100*(t-start)/Math.max(1,finish-start)+"%";
   const fragment=displayed.map(id=>{
-    const r=byId.get(id), lane=node("div",null,"lane"), name=node("span",id), track=node("div",null,"track");
+    const r=byId.get(id), lane=node("div",null,"lane"), name=node("span",id.replace(/^synthetic-(\d+)-/,"S$1 · ")), track=node("div",null,"track");
     name.title=id;
     for(const [a,b,c] of [[r.arrival_ns,r.scheduled_ns,"#576a7b"],[r.scheduled_ns,r.first_token_ns,"var(--blue)"],
       [r.first_token_ns,r.completed_ns,"var(--aqua)"]]) {
@@ -155,20 +159,34 @@ function compare() {
   const family=run.summary.run_id.replace(/-(eager|resident)$/,"");
   const pair=["eager","resident"].map(m=>data.runs.find(r=>r.summary.run_id===family+"-"+m));
   if(!pair.every(Boolean)) {
-    $("comparison").replaceChildren(node("p",run.summary.run_id.startsWith("pressure-")?
-      "This run tests KV capacity and request lifecycle. Compare the 12, 48 and 192 MiB runs with the budget selector.":
+    const s=run.summary;
+    $("comparison").replaceChildren(node("p",family.startsWith("pressure-")?
+      s.preemptions+" preemptions · "+s.recomputed_tokens+" recomputed tokens · "+s.cancelled+" cancellations":
       "The paired measurement is pending."));
   } else {
     const table=node("table"), header=node("tr");
     ["Metric","Eager","Resident"].forEach(v=>header.append(node("th",v)));
     const thead=node("thead"), tbody=node("tbody");thead.append(header);table.append(thead,tbody);
-    const fields=[["TTFT median",r=>millis(r.summary.ttft_p50_ns)],["Latency median",r=>millis(r.summary.latency_p50_ns)],
-      ["Generated tokens/s",r=>r.summary.generated_tokens_per_s.toFixed(2)],
-      ["H2D",r=>bytes(tot(r.transfers.h2d_bytes))],["D2H",r=>bytes(tot(r.transfers.d2h_bytes))],
+    const fields=[["H2D",r=>bytes(tot(r.transfers.h2d_bytes))],["D2H",r=>bytes(tot(r.transfers.d2h_bytes))],
       ["Completed",r=>r.summary.completed+" / "+r.summary.offered]];
-    if(family.startsWith("natural-"))fields.splice(1,0,["TTFT p95",r=>millis(r.summary.ttft_p95_ns)]);
+    if(!run.profiled)fields.unshift(["TTFT median",r=>millis(r.summary.ttft_p50_ns)],
+      ["Latency median",r=>millis(r.summary.latency_p50_ns)],
+      ["Generated tokens/s",r=>r.summary.generated_tokens_per_s.toFixed(2)]);
+    if(family.startsWith("shape-"))fields.splice(2,0,
+      ["TTFT range",r=>msRange(r.summary.ttft_range_ns)], ["Latency range",r=>msRange(r.summary.latency_range_ns)]);
+    if(family.startsWith("natural-"))fields.splice(1,0,
+      ["TTFT p95",r=>millis(r.summary.ttft_p95_ns)], ["Latency p95",r=>millis(r.summary.latency_p95_ns)]);
     fields.forEach(([label,measure])=>{const row=node("tr");row.append(node("td",label),...pair.map(r=>node("td",measure(r))));tbody.append(row);});
     $("comparison").replaceChildren(table);
+    if(family.startsWith("natural-")&&data.calibration) {
+      const a=data.natural;
+      const text="Offered "+data.calibration.arrival_rate.toFixed(3)+" requests/s across each replay. ";
+      const eager=a.eager.range_run_p95_ns, resident=a.resident.range_run_p95_ns;
+      const note=a.eager.primary_valid&&a.resident.primary_valid?
+        "TTFT p95 across seeds was "+msRange(eager)+" eager and "+msRange(resident)+" resident.":
+        "Primary TTFT requires all requests completed in all six runs.";
+      $("comparison").append(node("p",text+note,"subtitle"));
+    }
   }
   const c=data.oracle;
   $("evidence").textContent="Raw run "+run.raw_directory+
@@ -180,7 +198,7 @@ function compare() {
   const encoded=$("dataset").textContent.trim();
   const compressed=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
   data=await new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
-  $("state").textContent=data.complete?"Locked matrix recorded":"Recorded preview · matrix running";
+  $("state").textContent=data.demo?"Recorded trace demonstration":data.complete?"Locked matrix recorded":"Recorded preview · matrix running";
   for(const budget of [...new Set(data.runs.map(r=>r.settings.kv_mib))].sort((a,b)=>a-b)) {
     const o=node("option",budget+" MiB");o.value=budget;$("budget").append(o);
   }

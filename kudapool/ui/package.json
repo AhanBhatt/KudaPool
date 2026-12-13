@@ -1,0 +1,7 @@
+{
+  "name": "kudapool-report-checks",
+  "private": true,
+  "type": "module",
+  "scripts": {"check": "node check-report.mjs", "record": "node record-report.mjs"},
+  "devDependencies": {"playwright": "1.66.0"}
+}

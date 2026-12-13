@@ -54,10 +54,10 @@ def main():
     commands.add_parser("profile", help="run the matched Nsight workload")
     commands.add_parser("report", help="generate the standalone recorded report")
     doctor = commands.add_parser("doctor", help="check driver, device and extension identity")
-    check = commands.add_parser("check", help="run the synchronous backend smoke tests")
+    check = commands.add_parser("check", help="verify backend identity, the tiny model or real Qwen")
     for target in (doctor, check):
         target.add_argument("--backend", choices=backend.TARGETS, default="cuda-host")
-    check.add_argument("--suite", choices=["backend", "qwen"], default="backend")
+    check.add_argument("--suite", choices=["backend", "tiny", "qwen"], default="backend")
     check.add_argument("--output", type=Path)
     check.add_argument("--limit", type=int, choices=range(1, 33))
     check.add_argument("--steps", type=int, choices=range(1, 17), default=16)
@@ -71,6 +71,10 @@ def main():
             data = Path(os.environ.get("KUDAPOOL_DATA", Path.home() / "kudapool-data"))
             return 0 if verify_qwen.check(data, args.output or data / "correctness",
                                           limit=args.limit, steps=args.steps) else 1
+        if args.command == "check" and args.suite == "tiny":
+            from . import verify_tiny
+
+            return verify_tiny.run(args.backend, args.output)
         result = backend.run(args.backend, args.command == "check")
     except (ImportError, OSError, RuntimeError, subprocess.SubprocessError) as error:
         print(json.dumps({"passed": False, "requested": args.backend, "error": str(error)}))

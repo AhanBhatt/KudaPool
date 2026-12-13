@@ -2,6 +2,7 @@
 # Keep generated KudaPool builds, assets and local profiles out of source.
 /kudapool-build/
 /kudapool-data/
+/kudapool/ui/node_modules/
 /.venv*/
 *.safetensors
 *.nsys-rep

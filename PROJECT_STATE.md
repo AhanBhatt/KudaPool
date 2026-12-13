@@ -49,7 +49,7 @@ The Qwen memory planner verified 290 unique FP32 parameter allocations and a 2,7
 - The pinned Qwen decoder ran all 24 layers on the RTX 5070. All 512 head outputs agreed with the official CPU reference on top token. Maximum relative L2 error was 0.000007047 and maximum absolute error was 0.000105143. The live arena contained 293 suballocations totaling 2,731,105,792 aligned bytes inside its one 4,096 MiB driver allocation.
 - The measured resident prefill with normal device greedy sampling uploaded 2,564 bytes of metadata, downloaded one 4-byte token and reported zero weight, KV and workspace copies. The diagnostic logit run intentionally downloaded logits and checked resident H2D counters. [Qwen verification](kudapool/results/qwen/qwen_correctness.json)
 
-## Next verification
+## Serving, pressure and profiling verified December 13, 2026
 
 The resident HTTP worker passed four concurrent streams, exact agreement with the official tokenizer and CPU-generated text, EOS, invalid controls, active disconnect and queue overflow. The live overload run reached four active and 64 waiting requests, returned HTTP 429 for the next request and reclaimed every page. The original 13 protocol checks passed. [HTTP verification](kudapool/results/http/http_smoke.json)
 
@@ -59,4 +59,10 @@ EwokOS AArch64 virt booted under QEMU and passed the 2,336 operator checks plus 
 
 Nsight measured 16,105,603,588 bytes H2D and 236,383,296 bytes D2H for the eager trace. The matching resident range contained only 9,872 bytes H2D of metadata and 64 bytes D2H of token IDs. Neither trace allocated driver buffers during generation. The app counters reconciled with Nsight. The real-model minimum prompt also passed Compute Sanitizer memcheck with zero errors and leaks. [Profiler reconciliation](kudapool/results/profiler/nsight_summary.json) · [Model memcheck](kudapool/results/qwen/memcheck.txt)
 
-Run the full shape and natural prompt matrix, inspect the generated standalone report, record the demo, and publish the GitHub v1.0 release. The raw preliminary pressure and profiler artifacts remain in `~/kudapool-build/pressure-check` and `~/kudapool-build/nsight-final`.
+The tiny verification CLI passed 15 tests in KUDA SIM, including shared-prefix COW and a sweep over every tiny model initialization allocation. Each injected failure closed the arena and allowed an empty restart. The original NPZ fixture was restored byte-for-byte after validating that all 21 arrays were identical to the version at the pin.
+
+## Release work in progress
+
+- The full shape, natural and pressure matrix is running in a separate WSL checkout of `bfc176a219defe4cb59a51e213195304fb5d9976`. Its executable and environment are under `~/kudapool-build/release-runtime`. Check `~/kudapool-build/release-benchmark/run_index.jsonl` and `console.txt`. This run has exclusive use of the RTX 5070. The successful shape and pressure rows seen so far passed `python -m kudapool.audit_results` in partial mode.
+- The standalone trace replay passed offline Chrome interaction and narrow-screen checks. The demo capture includes matched Nsight steps, page pressure, cancellation and a link to the raw release evidence. The H.264 recording in `D:\Projects\KudaPool\kudapool-build\kudapool-demo.mp4` is 79.24 seconds at 1360 × 900. The raw preliminary pressure and profiler artifacts remain in `~/kudapool-build/pressure-check` and `~/kudapool-build/nsight-final`.
+- Next action after the locked runs finish is to run the native tiny verification and allocation-budget variants, capture the original hybrid policy on CUDA, audit the complete matrix, and inspect and package the release report with raw results and demo.
