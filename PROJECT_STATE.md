@@ -37,6 +37,8 @@ The CPU FP32 oracle verified the tied input/output embeddings and 1,976,131,072 
 
 ## Next action
 
+The Qwen memory planner verified 290 unique FP32 parameter allocations and a 2,731,105,792-byte planned reservation, including aligned weights and the specified KV, workspace and metadata capacities. The 2,048 MiB plan rejected the model. The 3,072 and 4,096 MiB plans fitted the static layout. The 12, 48 and 192 MiB KV options compute 32, 128 and 512 full pages. Use the reported workspace and metadata ranges in the resident graph and validate them against live allocations. [Plan output](kudapool/results/plan)
+
 Implement the private FP32 resident operators with shared CUDA/SIM ABI, shape and stride validation, and logical read/write ranges. Wire the real model and tiny fixture to those operators. Verify tiny prefill and decode against the independent oracle, then run the saved real-model reference suite on native CUDA.
 
 Paged GPU KV, GPU Qwen inference, serving integration, QEMU validation, comparative profiling, report, demo and the v1 release remain pending.

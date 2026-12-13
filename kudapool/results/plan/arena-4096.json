@@ -1,0 +1,196 @@
+{
+  "accepted": true,
+  "rejection_reasons": [],
+  "validation": "static_model_layout",
+  "arena_reserved_bytes": 4294967296,
+  "required_headroom_bytes": 536870912,
+  "required_reserved_payload_and_alignment_bytes": 2731105792,
+  "initially_unassigned_bytes": 1563861504,
+  "weights": {
+    "unique_storages": 290,
+    "unique_fp32_bytes": 1976131072,
+    "aligned_bytes": 1976131072,
+    "alignment_bytes": 0,
+    "embedding_bytes": 544538624,
+    "tied": {
+      "lm_head.weight": "embed_tokens.weight"
+    }
+  },
+  "kv": {
+    "reserved_bytes": 201326592,
+    "bytes_per_token": 24576,
+    "bytes_per_page": 393216,
+    "pages": 512,
+    "token_slots": 8192,
+    "unused_tail_bytes": 0
+  },
+  "workspace": {
+    "reserved_bytes": 536870912,
+    "required_bytes": 10082304,
+    "regions": {
+      "hidden": {
+        "shape": [
+          132,
+          896
+        ],
+        "offset_bytes": 0,
+        "payload_bytes": 473088
+      },
+      "residual": {
+        "shape": [
+          132,
+          896
+        ],
+        "offset_bytes": 473088,
+        "payload_bytes": 473088
+      },
+      "normalized": {
+        "shape": [
+          132,
+          896
+        ],
+        "offset_bytes": 946176,
+        "payload_bytes": 473088
+      },
+      "query": {
+        "shape": [
+          132,
+          14,
+          64
+        ],
+        "offset_bytes": 1419264,
+        "payload_bytes": 473088
+      },
+      "attention": {
+        "shape": [
+          132,
+          896
+        ],
+        "offset_bytes": 1892352,
+        "payload_bytes": 473088
+      },
+      "key": {
+        "shape": [
+          132,
+          2,
+          64
+        ],
+        "offset_bytes": 2365440,
+        "payload_bytes": 67584
+      },
+      "value": {
+        "shape": [
+          132,
+          2,
+          64
+        ],
+        "offset_bytes": 2433024,
+        "payload_bytes": 67584
+      },
+      "gate": {
+        "shape": [
+          132,
+          4864
+        ],
+        "offset_bytes": 2500608,
+        "payload_bytes": 2568192
+      },
+      "up": {
+        "shape": [
+          132,
+          4864
+        ],
+        "offset_bytes": 5068800,
+        "payload_bytes": 2568192
+      },
+      "last_hidden": {
+        "shape": [
+          4,
+          896
+        ],
+        "offset_bytes": 7636992,
+        "payload_bytes": 14336
+      },
+      "logits": {
+        "shape": [
+          4,
+          151936
+        ],
+        "offset_bytes": 7651328,
+        "payload_bytes": 2430976
+      }
+    }
+  },
+  "metadata": {
+    "reserved_bytes": 16777216,
+    "required_bytes": 529920,
+    "regions": {
+      "cos": {
+        "shape": [
+          2048,
+          32
+        ],
+        "offset_bytes": 0,
+        "payload_bytes": 262144
+      },
+      "sin": {
+        "shape": [
+          2048,
+          32
+        ],
+        "offset_bytes": 262144,
+        "payload_bytes": 262144
+      },
+      "tokens": {
+        "shape": [
+          132
+        ],
+        "offset_bytes": 524288,
+        "payload_bytes": 528
+      },
+      "positions": {
+        "shape": [
+          132
+        ],
+        "offset_bytes": 525056,
+        "payload_bytes": 528
+      },
+      "slots": {
+        "shape": [
+          132
+        ],
+        "offset_bytes": 525824,
+        "payload_bytes": 528
+      },
+      "row_requests": {
+        "shape": [
+          132
+        ],
+        "offset_bytes": 526592,
+        "payload_bytes": 528
+      },
+      "pages": {
+        "shape": [
+          4,
+          128
+        ],
+        "offset_bytes": 527360,
+        "payload_bytes": 2048
+      },
+      "last_rows": {
+        "shape": [
+          4
+        ],
+        "offset_bytes": 529408,
+        "payload_bytes": 16
+      },
+      "greedy_ids": {
+        "shape": [
+          4
+        ],
+        "offset_bytes": 529664,
+        "payload_bytes": 16
+      }
+    }
+  }
+}

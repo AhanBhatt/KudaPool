@@ -154,6 +154,19 @@ The reference writes full FP32 logits and the forced continuation IDs to
 keeps the first 128 IDs of longer prompts and records 16 vectors per prompt
 before successive greedy picks. [Verified CPU reference](kudapool/results/reference/verification.json)
 
+## Inspect the Qwen memory plan
+
+```bash
+python3.12 -m kudapool plan --config kudapool/configs/qwen05b.json
+```
+
+The planner verifies the checkpoint digest and reconciles the tensor header
+with the configured shapes. It reports unique FP32 weight bytes, aligned
+workspace and metadata offsets, KV pages and the required reservation. Use
+`--arena-mib` and `--kv-mib` to evaluate the specified budget variants.
+Its acceptance result covers static capacity. Each live arena still needs
+the backend's post-warmup headroom check. [Verified plan variants](kudapool/results/plan)
+
 ## Upstream project overview
 
 ### evokes.apps

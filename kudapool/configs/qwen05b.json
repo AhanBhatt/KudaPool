@@ -1,0 +1,21 @@
+{
+  "backend": "cuda-host",
+  "model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "dtype": "float32",
+  "arena_mib": 4096,
+  "kv_mib": 192,
+  "workspace_mib": 512,
+  "metadata_mib": 16,
+  "context_tokens": 2048,
+  "page_tokens": 16,
+  "max_active_requests": 4,
+  "max_queued_requests": 64,
+  "prefill_tokens_per_step": 128,
+  "max_token_rows_per_step": 132,
+  "temperature": 0,
+  "n": 1,
+  "prefix_caching": false,
+  "strict_resident": true,
+  "sync_policy": "after_each_kernel"
+}
