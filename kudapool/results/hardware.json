@@ -1,0 +1,19 @@
+{
+  "host": "GIGABYTE AERO X16 1WH",
+  "installed_system_bytes": 34359738368,
+  "wsl_memtotal_kib": 15919292,
+  "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+  "gpu_reported_total_mib": 8151,
+  "cuda_device_total_bytes": 8546484224,
+  "compute_capability": [12, 0],
+  "windows_nvidia_driver": "610.74",
+  "os": "Ubuntu 24.04.3 LTS on WSL2",
+  "kernel": "6.6.87.2-microsoft-standard-WSL2",
+  "python": "3.12.3",
+  "gcc": "13.3.0",
+  "nvcc": "13.3.33",
+  "nsight_systems": "2026.1.3.243-261337792075v0",
+  "compute_sanitizer": "2026.2.0.0",
+  "windows_power_scheme_during_benchmark": "Balanced",
+  "ac_power_during_benchmark": true
+}

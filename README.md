@@ -33,7 +33,8 @@ transfer counts, mutable Python buffer ownership, strided device copies and
 
 Use the Ubuntu 24.04 WSL2 prerequisites below, plus binutils, the Windows
 NVIDIA driver exposed to WSL, CUDA Toolkit 13.3, Compute Sanitizer and
-Nsight Systems. The native gate targets the RTX 5070 Laptop GPU at ordinal 0
+Nsight Systems. [NVIDIA's CUDA on WSL setup](https://docs.nvidia.com/cuda/wsl-user-guide/index.html)
+describes driver and toolkit installation. The native gate targets the RTX 5070 Laptop GPU at ordinal 0
 with compute capability 12.0. The tested system uses `/usr/local/cuda`
 and `/usr/lib/wsl/lib/libcuda.so.1`. Run from the repository root.
 
@@ -53,6 +54,11 @@ bash vLLM/scripts/build_host_modules.sh cuda-host
 "$PYTHON" -m kudapool doctor --backend cuda-host
 "$PYTHON" -m kudapool check --backend cuda-host --suite backend
 ```
+
+Run `"$PYTHON" -m kudapool check --backend cuda-host --suite tiny` for the
+fixture forward, prefix COW, aliases and allocator rollback. The
+[release verification guide](kudapool/RELEASE.md) covers native checks,
+QEMU and evidence reproduction.
 
 The [host builder](vLLM/scripts/build_host_modules.sh) places `_torch.so` and
 `_vllm.so` in separate `sim/` and `cuda-host/` directories under the build root.
@@ -200,7 +206,7 @@ allocation snapshots and summary into its own directory.
 ```bash
 PY="$HOME/kudapool-build/venvs/runtime/bin/python"
 "$PY" -m kudapool bench --suite all --output "$HOME/kudapool-data/benchmark"
-"$PY" -m kudapool report --results "$HOME/kudapool-data/benchmark" --output report/index.html
+"$PY" -m kudapool.audit_results "$HOME/kudapool-data/benchmark" --output report/audit.json
 ```
 
 To collect the matched Nsight traces, run this from the CUDA host after
@@ -215,6 +221,8 @@ for mode in resident eager; do
   nsys export --type sqlite -o "$OUT/$mode.sqlite" "$OUT/$mode.nsys-rep"
 done
 "$PY" -m kudapool.trace_audit "$OUT"
+"$PY" -m kudapool report --results "$HOME/kudapool-data/benchmark" \
+  --profile-results "$OUT" --output report/index.html
 ```
 
 The trace includes setup and excluded warm-up. Its measured NVTX range has
@@ -223,7 +231,9 @@ copy totals with the runtime ledger by direction and checks the measured
 range for added driver allocations. [Recorded trace audit](kudapool/results/profiler/nsight_summary.json)
 
 Run the separate guest check with the pinned EwokOS AArch64 virt SDK and
-root filesystem, Arm GNU AArch64 bare-metal toolchain and QEMU.
+root filesystem, Arm GNU AArch64 bare-metal toolchain and QEMU. The
+[guest reproduction guide](kudapool/RELEASE.md#reproduce-the-ewokos-guest)
+lists the SDK pin and build commands.
 
 ```bash
 python3.12 -m kudapool.qemu --ewokos "$EWOKOS_ROOT" --toolchain "$ARM_GNU" \
