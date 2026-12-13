@@ -11,6 +11,7 @@
 #include <Python.h>
 #include "structmember.h"
 #include <torch.h>
+#include <stdlib.h>
 #include <string.h>
 
 /* --- dtype / device objects --------------------------------------------- */
@@ -179,6 +180,12 @@ static void tensor_dealloc(TensorObject *self)
     PyObject_Free(self);
 }
 
+static PyObject *host_item(const torch_tensor *t, const void *data, int64_t index)
+{
+    return t->dtype == TORCH_I64 ? PyLong_FromLongLong(((const int64_t *)data)[index])
+                                : PyFloat_FromDouble(((const float *)data)[index]);
+}
+
 static int tensor_get_bool(TensorObject *self)
 {
     if (torch_tensor_numel(self->t) != 1) {
@@ -187,8 +194,17 @@ static int tensor_get_bool(TensorObject *self)
                         "is ambiguous");
         return -1;
     }
-    double v = torch_tensor_get(self->t, 0);
-    return v != 0.0;
+    if (torch_dtype_is_quant(self->t->dtype)) {
+        PyErr_SetString(PyExc_RuntimeError, "quantized weights are opaque");
+        return -1;
+    }
+    const void *data = torch_tensor_host_read(self->t);
+    if (!data) {
+        raise_torch();
+        return -1;
+    }
+    return self->t->dtype == TORCH_I64 ? *(const int64_t *)data != 0
+                                       : *(const float *)data != 0.0f;
 }
 
 static PyObject *tensor_get_shape(TensorObject *self, void *closure);
@@ -196,8 +212,20 @@ static PyObject *tensor_get_shape(TensorObject *self, void *closure);
 static PyObject *tensor_repr(TensorObject *self)
 {
     torch_tensor *c = torch_tensor_contiguous(self->t);
-    if (!c)
+    if (!c) {
+        raise_torch();
         return NULL;
+    }
+    if (torch_dtype_is_quant(c->dtype)) {
+        torch_tensor_release(c);
+        return PyUnicode_FromString("tensor(quantized weights)");
+    }
+    const void *data = torch_tensor_host_read(c);
+    if (!data) {
+        torch_tensor_release(c);
+        raise_torch();
+        return NULL;
+    }
     int64_t n = torch_tensor_numel(c);
     PyObject *lst = PyList_New(0);
     if (!lst) {
@@ -205,10 +233,7 @@ static PyObject *tensor_repr(TensorObject *self)
         return NULL;
     }
     for (int64_t i = 0; i < n && i < 64; i++) {
-        double v = torch_tensor_get(c, i);
-        PyObject *item = self->t->dtype == TORCH_I64
-            ? PyLong_FromLongLong((long long)v)
-            : PyFloat_FromDouble(v);
+        PyObject *item = host_item(c, data, i);
         if (!item || PyList_Append(lst, item) < 0) {
             Py_XDECREF(item);
             Py_DECREF(lst);
@@ -309,14 +334,12 @@ static PyObject *m_item(TensorObject *self, PyObject *unused)
                         "only one element tensors can be converted to items");
         return NULL;
     }
-    torch_tensor *c = torch_tensor_contiguous(self->t);
-    if (!c)
+    const void *data = torch_tensor_host_read(self->t);
+    if (!data) {
+        raise_torch();
         return NULL;
-    double v = torch_tensor_get(c, 0);
-    torch_tensor_release(c);
-    if (self->t->dtype == TORCH_I64)
-        return PyLong_FromLongLong((long long)v);
-    return PyFloat_FromDouble(v);
+    }
+    return host_item(self->t, data, 0);
 }
 
 static PyObject *m_flat(TensorObject *self, PyObject *unused)
@@ -327,8 +350,16 @@ static PyObject *m_flat(TensorObject *self, PyObject *unused)
         return NULL;
     }
     torch_tensor *c = torch_tensor_contiguous(self->t);
-    if (!c)
+    if (!c) {
+        raise_torch();
         return NULL;
+    }
+    const void *data = torch_tensor_host_read(c);
+    if (!data) {
+        torch_tensor_release(c);
+        raise_torch();
+        return NULL;
+    }
     int64_t n = torch_tensor_numel(c);
     PyObject *lst = PyList_New((Py_ssize_t)n);
     if (!lst) {
@@ -336,10 +367,7 @@ static PyObject *m_flat(TensorObject *self, PyObject *unused)
         return NULL;
     }
     for (int64_t i = 0; i < n; i++) {
-        double v = torch_tensor_get(c, i);
-        PyObject *item = self->t->dtype == TORCH_I64
-            ? PyLong_FromLongLong((long long)v)
-            : PyFloat_FromDouble(v);
+        PyObject *item = host_item(c, data, i);
         if (!item) {
             Py_DECREF(lst);
             torch_tensor_release(c);
@@ -351,20 +379,17 @@ static PyObject *m_flat(TensorObject *self, PyObject *unused)
     return lst;
 }
 
-static PyObject *nested_list(const torch_tensor *c, const int64_t *cstr,
+static PyObject *nested_list(const torch_tensor *c, const void *data, const int64_t *cstr,
                              int dim, int64_t base)
 {
-    if (dim == c->ndim) {
-        double v = torch_tensor_get(c, base);
-        return c->dtype == TORCH_I64 ? PyLong_FromLongLong((long long)v)
-                                     : PyFloat_FromDouble(v);
-    }
+    if (dim == c->ndim)
+        return host_item(c, data, base);
     int64_t n = c->shape[dim];
     PyObject *lst = PyList_New((Py_ssize_t)n);
     if (!lst)
         return NULL;
     for (int64_t i = 0; i < n; i++) {
-        PyObject *item = nested_list(c, cstr, dim + 1, base + i * cstr[dim]);
+        PyObject *item = nested_list(c, data, cstr, dim + 1, base + i * cstr[dim]);
         if (!item) {
             Py_DECREF(lst);
             return NULL;
@@ -382,15 +407,23 @@ static PyObject *m_tolist(TensorObject *self, PyObject *unused)
         return NULL;
     }
     torch_tensor *c = torch_tensor_contiguous(self->t);
-    if (!c)
+    if (!c) {
+        raise_torch();
         return NULL;
+    }
+    const void *data = torch_tensor_host_read(c);
+    if (!data) {
+        torch_tensor_release(c);
+        raise_torch();
+        return NULL;
+    }
     int64_t cstr[TORCH_MAX_DIMS];
     int64_t acc = 1;
     for (int d = c->ndim - 1; d >= 0; d--) {
         cstr[d] = acc;
         acc *= c->shape[d];
     }
-    PyObject *r = nested_list(c, cstr, 0, 0);
+    PyObject *r = nested_list(c, data, cstr, 0, 0);
     torch_tensor_release(c);
     return r;
 }
@@ -414,14 +447,19 @@ static PyObject *m_size(TensorObject *self, PyObject *args)
 static PyObject *m_bytes(TensorObject *self, PyObject *unused)
 {
     torch_tensor *c = torch_tensor_contiguous(self->t);
-    if (!c)
+    if (!c) {
+        raise_torch();
         return NULL;
+    }
     Py_ssize_t len;
     if (torch_dtype_is_quant(c->dtype))
         len = (Py_ssize_t)torch_quant_nbytes(c->dtype, torch_tensor_numel(c));
     else
         len = (Py_ssize_t)(torch_tensor_numel(c) * torch_dtype_size(c->dtype));
-    PyObject *r = PyBytes_FromStringAndSize(torch_tensor_data(c), len);
+    const void *data = torch_tensor_host_read(c);
+    PyObject *r = data ? PyBytes_FromStringAndSize(data, len) : NULL;
+    if (!data)
+        raise_torch();
     torch_tensor_release(c);
     return r;
 }
@@ -1038,18 +1076,35 @@ static PyObject *f_from_flat(PyObject *self, PyObject *args)
         PyErr_SetString(PyExc_ValueError, "data length does not match shape");
         return NULL;
     }
+    void *data = torch_tensor_host_write(t);
+    if (!data) {
+        Py_DECREF(fast);
+        torch_tensor_release(t);
+        raise_torch();
+        return NULL;
+    }
     for (int64_t i = 0; i < n; i++) {
         PyObject *item = PySequence_Fast_GET_ITEM(fast, i);
-        double v = PyFloat_AsDouble(item);
-        if (v == -1.0 && PyErr_Occurred()) {
+        if (dt == TORCH_I64) {
+            if (PyIndex_Check(item)) {
+                ((int64_t *)data)[i] = PyLong_AsLongLong(item);
+            } else {
+                double value = PyFloat_AsDouble(item);
+                if (!PyErr_Occurred()) {
+                    if (!(value >= -0x1p63 && value < 0x1p63))
+                        PyErr_SetString(PyExc_OverflowError, "value is outside int64");
+                    else
+                        ((int64_t *)data)[i] = (int64_t)value;
+                }
+            }
+        } else {
+            ((float *)data)[i] = (float)PyFloat_AsDouble(item);
+        }
+        if (PyErr_Occurred()) {
             Py_DECREF(fast);
             torch_tensor_release(t);
             return NULL;
         }
-        if (dt == TORCH_I64)
-            ((int64_t *)torch_tensor_data(t))[i] = (int64_t)v;
-        else
-            ((float *)torch_tensor_data(t))[i] = (float)v;
     }
     Py_DECREF(fast);
     return wrap(t);
@@ -1214,18 +1269,42 @@ static PyObject *f_frombuffer(PyObject *self, PyObject *args, PyObject *kw)
     int64_t n;
     if (torch_dtype_is_quant(dt)) {
         size_t blk = dt == TORCH_Q4_K ? 144 : 210;
+        if (buf->len / (Py_ssize_t)blk > INT64_MAX / 256) {
+            buffer_release(buf);
+            PyErr_SetString(PyExc_OverflowError, "quantized buffer element count exceeds int64");
+            return NULL;
+        }
         n = (int64_t)(buf->len / (Py_ssize_t)blk) * 256;
     } else {
         n = buf->len / (Py_ssize_t)es;
     }
-    torch_tensor *t = torch_from_blob(dt, dev, 1, &n, buf->buf,
-                                      (size_t)buf->len, buffer_release, buf);
+    /* Only a bytes object guarantees immutable storage. A read-only view
+     * can still reference externally mutable storage. */
+    int immutable = PyBytes_CheckExact(obj) && (uintptr_t)buf->buf % es == 0;
+    size_t bytes = (size_t)buf->len;
+    void *host = buf->buf;
+    if (!immutable) {
+        host = malloc(bytes ? bytes : 1);
+        if (!host) {
+            buffer_release(buf);
+            return PyErr_NoMemory();
+        }
+        if (bytes)
+            memcpy(host, buf->buf, bytes);
+        buffer_release(buf);
+    }
+    torch_tensor *t = torch_from_blob(dt, dev, 1, &n, host, bytes,
+                                      immutable ? buffer_release : free,
+                                      immutable ? (void *)buf : host);
     if (!t) {
-        PyBuffer_Release(buf);
-        PyMem_Free(buf);
+        if (immutable)
+            buffer_release(buf);
+        else
+            free(host);
         raise_torch();
         return NULL;
     }
+    t->storage->immutable_host = immutable;
     return wrap(t);
 }
 

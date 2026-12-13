@@ -34,6 +34,7 @@ build_torch() {
         "$PT/libs/torch/src/tensor.c" "$PT/libs/torch/src/cpu_ops.c" \
         "$PT/libs/torch/src/kuda_dev.c" "$PT/libs/torch/src/dispatch.c" \
         "$PT/libs/torch/src/quant.c" "$PT/libs/torch/src/device_memory.c" \
+        "$PT/libs/torch/src/tensor_storage.c" \
         "$@" -lm -o "$BUILD/_torch.so"
 }
 

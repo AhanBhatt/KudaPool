@@ -6,9 +6,9 @@ device buffers. This checkout retains the [Apache 2.0 license](LICENSE) and
 history of [EwokOS projects](https://github.com/MisaZhu/ewokos.projects/tree/aa3f0950dbe1b706a0bb88994633d80e05d470ce).
 
 The project covers [the original tests and inherited failures](kudapool/BASELINE.md),
-asset verification, a native CUDA backend and a verified device-memory arena.
-The framework still uses upstream host storage and hybrid dispatch. The
-resident Qwen path, comparative benchmarks and release remain future work.
+asset verification, a native CUDA backend, a fixed device-memory arena and
+shared tensor storage. The resident Qwen forward path, comparative benchmarks
+and release remain future work.
 See [PROJECT_STATE.md](PROJECT_STATE.md) for the current checkpoint.
 
 ## Verify the device-memory arena
@@ -23,6 +23,10 @@ and copy ranges. Allocation faults and partial initialization failures are
 covered by the injected test cases. The transcript includes the native
 memcheck run and device-wide free memory before reservation, after
 reservation and after release. [Arena verification](kudapool/results/arena/verification.txt)
+
+The backend test script also exercises alias lifetimes, exact copy and
+transfer counts, mutable Python buffer ownership, strided device copies and
+10,000 allocation and release cycles on each backend. [Storage verification](kudapool/results/storage/verification.txt)
 
 ## Verify the native backend
 

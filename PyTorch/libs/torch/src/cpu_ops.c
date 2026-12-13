@@ -8,19 +8,11 @@
 #include <string.h>
 #include <math.h>
 
-double torch_get_elem(const torch_tensor *t, int64_t off)
+static double get_elem(torch_dtype dtype, const void *host, int64_t off)
 {
-    if (t->dtype == TORCH_I64)
-        return (double)((int64_t *)t->storage->data)[off];
-    return ((float *)t->storage->data)[off];
-}
-
-static void set_elem(torch_tensor *t, int64_t off, double v)
-{
-    if (t->dtype == TORCH_I64)
-        ((int64_t *)t->storage->data)[off] = (int64_t)v;
-    else
-        ((float *)t->storage->data)[off] = (float)v;
+    if (dtype == TORCH_I64)
+        return (double)((const int64_t *)host)[off];
+    return ((const float *)host)[off];
 }
 
 static torch_device promote(torch_device a, torch_device b)
@@ -52,7 +44,7 @@ static int bcast_setup(const torch_tensor *a, const torch_tensor *b,
             torch_set_error("broadcast: shape mismatch at dim %d", i);
             return -1;
         }
-        bc->shape[i] = da > db ? da : db;
+        bc->shape[i] = da == 1 ? db : da;
         bc->sa[i] = da == 1 ? 0 : sa;
         bc->sb[i] = db == 1 ? 0 : sb;
     }
@@ -82,6 +74,10 @@ torch_tensor *torch_cpu_binary(const torch_tensor *a, const torch_tensor *b,
     bcast bc;
     if (bcast_setup(a, b, &bc) != 0)
         return NULL;
+    const void *ah = torch_tensor_host_read(a);
+    const void *bh = torch_tensor_host_read(b);
+    if (!ah || !bh)
+        return NULL;
     /* comparisons produce a float32 0/1 mask (no bool dtype in the subset) */
     torch_tensor *out = torch_tensor_new(TORCH_F32, promote(a->device, b->device),
                                          bc.ndim, bc.shape);
@@ -89,20 +85,19 @@ torch_tensor *torch_cpu_binary(const torch_tensor *a, const torch_tensor *b,
         return NULL;
     int64_t n = torch_tensor_numel(out);
     int64_t idx[TORCH_MAX_DIMS] = {0};
-    int64_t oa = a->offset, ob = b->offset;
-    float *o = torch_tensor_data(out);
+    float *o = torch_tensor_host_write(out);
     for (int64_t e = 0; e < n; e++) {
-        double x = torch_get_elem(a, oa);
-        double y = torch_get_elem(b, ob);
-        o[e] = (float)apply_binary(op, x, y);
+        int64_t oa = 0, ob = 0;
+        for (int d = 0; d < bc.ndim; ++d) {
+            oa += idx[d] * bc.sa[d];
+            ob += idx[d] * bc.sb[d];
+        }
+        o[e] = (float)apply_binary(op, get_elem(a->dtype, ah, oa),
+                                  get_elem(b->dtype, bh, ob));
         for (int d = bc.ndim - 1; d >= 0; d--) {
-            oa += bc.sa[d];
-            ob += bc.sb[d];
             if (++idx[d] < bc.shape[d])
                 break;
             idx[d] = 0;
-            oa -= bc.sa[d] * bc.shape[d];
-            ob -= bc.sb[d] * bc.shape[d];
         }
     }
     return out;
@@ -145,8 +140,13 @@ torch_tensor *torch_cpu_unary(const torch_tensor *t, int op)
         return NULL;
     }
     int64_t n = torch_tensor_numel(t);
-    const float *src = torch_tensor_data(c);
-    float *dst = torch_tensor_data(out);
+    const float *src = torch_tensor_host_read(c);
+    float *dst = torch_tensor_host_write(out);
+    if (!src || !dst) {
+        torch_tensor_release(c);
+        torch_tensor_release(out);
+        return NULL;
+    }
     for (int64_t i = 0; i < n; i++)
         dst[i] = apply_unary(op, src[i]);
     torch_tensor_release(c);
@@ -260,9 +260,15 @@ torch_tensor *torch_cpu_matmul(const torch_tensor *a, const torch_tensor *b)
     int64_t nbatch = 1;
     for (int i = 0; i < bn; i++)
         nbatch *= batch[i];
-    const float *A = torch_tensor_data(ac);
-    const float *B = torch_tensor_data(bc);
-    float *C = torch_tensor_data(out);
+    const float *A = torch_tensor_host_read(ac);
+    const float *B = torch_tensor_host_read(bc);
+    float *C = torch_tensor_host_write(out);
+    if (!A || !B || !C) {
+        torch_tensor_release(ac);
+        torch_tensor_release(bc);
+        torch_tensor_release(out);
+        return NULL;
+    }
     int64_t bidx[TORCH_MAX_DIMS] = {0};
     int64_t oa = 0, ob = 0;
     for (int64_t e = 0; e < nbatch; e++) {
@@ -335,10 +341,17 @@ torch_tensor *torch_cpu_linear(const torch_tensor *x, const torch_tensor *w,
         return NULL;
     }
     int64_t rows = torch_tensor_numel(x) / K;
-    const float *X = torch_tensor_data(xc);
-    const float *W = torch_tensor_data(wc);
-    const float *B = bc ? (const float *)torch_tensor_data(bc) : NULL;
-    float *Y = torch_tensor_data(out);
+    const float *X = torch_tensor_host_read(xc);
+    const float *W = torch_tensor_host_read(wc);
+    const float *B = bc ? (const float *)torch_tensor_host_read(bc) : NULL;
+    float *Y = torch_tensor_host_write(out);
+    if (!X || !W || (bc && !B) || !Y) {
+        torch_tensor_release(xc);
+        torch_tensor_release(wc);
+        torch_tensor_release(bc);
+        torch_tensor_release(out);
+        return NULL;
+    }
     for (int64_t r = 0; r < rows; r++) {
         for (int64_t n = 0; n < N; n++) {
             double acc = B ? B[n] : 0.0;
@@ -397,7 +410,13 @@ torch_tensor *torch_cpu_reduce(const torch_tensor *t, int dim, int keepdim,
         torch_tensor_release(c);
         return NULL;
     }
-    const float *X = torch_tensor_data(c);
+    const float *X = torch_tensor_host_read(c);
+    void *host = torch_tensor_host_write(out);
+    if (!X || !host) {
+        torch_tensor_release(c);
+        torch_tensor_release(out);
+        return NULL;
+    }
     int64_t axis, inner = 1;
     if (all) {
         axis = torch_tensor_numel(t);
@@ -413,7 +432,7 @@ torch_tensor *torch_cpu_reduce(const torch_tensor *t, int dim, int keepdim,
         const float *row = X + (o * axis * inner) + i;
         double acc = 0.0;
         int64_t best = 0;
-        float bv = row[0];
+        float bv = axis ? row[0] : 0.0f;
         for (int64_t a = 0; a < axis; a++) {
             float v = row[a * inner];
             switch (op) {
@@ -442,7 +461,10 @@ torch_tensor *torch_cpu_reduce(const torch_tensor *t, int dim, int keepdim,
         case RED_MIN:    r = bv; break;
         default:         r = (double)best; break;
         }
-        set_elem(out, e, r);
+        if (odt == TORCH_I64)
+            ((int64_t *)host)[e] = best;
+        else
+            ((float *)host)[e] = (float)r;
     }
     torch_tensor_release(c);
     return out;
@@ -493,7 +515,14 @@ torch_tensor *torch_cpu_softmax(const torch_tensor *t, int dim)
         }
         int64_t cols = t->shape[dim];
         int64_t rows = torch_tensor_numel(t) / (cols ? cols : 1);
-        softmax_rows(torch_tensor_data(c), torch_tensor_data(out), rows, cols);
+        const float *src = torch_tensor_host_read(c);
+        float *dst = torch_tensor_host_write(out);
+        if (!src || !dst) {
+            torch_tensor_release(c);
+            torch_tensor_release(out);
+            return NULL;
+        }
+        softmax_rows(src, dst, rows, cols);
         torch_tensor_release(c);
         return out;
     }
@@ -556,10 +585,17 @@ torch_tensor *torch_cpu_layer_norm(const torch_tensor *t, int64_t cols,
         return NULL;
     }
     int64_t rows = torch_tensor_numel(t) / cols;
-    const float *X = torch_tensor_data(xc);
-    const float *G = gc ? (const float *)torch_tensor_data(gc) : NULL;
-    const float *B = bc ? (const float *)torch_tensor_data(bc) : NULL;
-    float *Y = torch_tensor_data(out);
+    const float *X = torch_tensor_host_read(xc);
+    const float *G = gc ? (const float *)torch_tensor_host_read(gc) : NULL;
+    const float *B = bc ? (const float *)torch_tensor_host_read(bc) : NULL;
+    float *Y = torch_tensor_host_write(out);
+    if (!X || (gc && !G) || (bc && !B) || !Y) {
+        torch_tensor_release(xc);
+        torch_tensor_release(gc);
+        torch_tensor_release(bc);
+        torch_tensor_release(out);
+        return NULL;
+    }
     for (int64_t r = 0; r < rows; r++) {
         const float *xr = X + r * cols;
         float *yr = Y + r * cols;
@@ -612,9 +648,15 @@ torch_tensor *torch_cpu_rms_norm(const torch_tensor *t,
     }
     int64_t cols = gamma->shape[0];
     int64_t rows = torch_tensor_numel(t) / cols;
-    const float *X = torch_tensor_data(xc);
-    const float *G = torch_tensor_data(gc);
-    float *Y = torch_tensor_data(out);
+    const float *X = torch_tensor_host_read(xc);
+    const float *G = torch_tensor_host_read(gc);
+    float *Y = torch_tensor_host_write(out);
+    if (!X || !G || !Y) {
+        torch_tensor_release(xc);
+        torch_tensor_release(gc);
+        torch_tensor_release(out);
+        return NULL;
+    }
     for (int64_t r = 0; r < rows; r++) {
         const float *xr = X + r * cols;
         float *yr = Y + r * cols;

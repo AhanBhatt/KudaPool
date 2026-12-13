@@ -47,7 +47,11 @@ for backend in sim cuda-host; do
     grep -q '^Ran 59 tests in ' "$out/$backend-compatibility.txt"
     [[ $(grep -cx 'OK' "$out/$backend-compatibility.txt") == 2 ]]
     PYTHONPATH="$dir:$PWD/PyTorch:$PWD/vLLM" \
-        "$PYTHON" -m unittest -v kudapool.tests.test_tensor_bounds
+        "$PYTHON" -m unittest -v kudapool.tests.test_tensor_bounds kudapool.tests.test_tensor_storage
+    cc -std=c99 -Wall -Wextra -Werror -O2 -I PyTorch/include -I PyTorch/libs/torch/src \
+        PyTorch/tests/test_tensor_storage.c -L"$dir" -Wl,-rpath,"$dir" \
+        -l:_torch.so $(python3.12-config --embed --ldflags) -o "$dir/storage_test"
+    "$dir/storage_test" "$backend"
 done
 TORCH_TEST_BIN="$run/torch_selftest.bin" bash PyTorch/scripts/run_host_selftest.sh
 "$PYTHON" -m unittest -v kudapool.tests.test_backend.BackendGate
@@ -73,6 +77,10 @@ for tool in memcheck initcheck; do
         "$PYTHON" -m kudapool check --backend cuda-host --suite backend \
         > "$out/$tool.txt" 2>&1
     grep 'ERROR SUMMARY: 0 errors' "$out/$tool.txt"
+    compute-sanitizer --tool "$tool" "${extra[@]}" --error-exitcode 1 \
+        "$KUDAPOOL_BUILD/cuda-host/storage_test" cuda-host \
+        > "$out/storage-$tool.txt" 2>&1
+    grep 'ERROR SUMMARY: 0 errors' "$out/storage-$tool.txt"
 done
 set +x
 echo 'Both backend smoke suites passed.'

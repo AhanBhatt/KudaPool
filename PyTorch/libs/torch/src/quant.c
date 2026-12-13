@@ -129,8 +129,12 @@ torch_tensor *torch_dequantize(const torch_tensor *t, torch_device dev)
     torch_tensor *out = torch_tensor_new(TORCH_F32, dev, t->ndim, t->shape);
     if (!out)
         return NULL;
-    const uint8_t *src = torch_tensor_data(t);
-    float *dst = torch_tensor_data(out);
+    const uint8_t *src = torch_tensor_host_read(t);
+    float *dst = torch_tensor_host_write(out);
+    if (!src || !dst) {
+        torch_tensor_release(out);
+        return NULL;
+    }
     size_t ts = t->dtype == TORCH_Q4_K ? Q4_K_BYTES : Q6_K_BYTES;
     int64_t nb = n / QK_K;
     if (t->dtype == TORCH_Q4_K)

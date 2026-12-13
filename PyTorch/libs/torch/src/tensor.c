@@ -1,8 +1,8 @@
 /*
  * tensor.c - storage/refcount, factories, views and shape ops.
- * Host master copy model: data always lives in host memory (see torch.h).
+ * Device and host copies share validity across views (see tensor_storage.c).
  */
-#include "torch.h"
+#include "torch_internal.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -48,11 +48,6 @@ int torch_tensor_is_contiguous(const torch_tensor *t)
     return 1;
 }
 
-void *torch_tensor_data(const torch_tensor *t)
-{
-    return (char *)t->storage->data + (size_t)t->offset * torch_dtype_size(t->dtype);
-}
-
 int64_t torch_tensor_flat_offset(const torch_tensor *t, const int64_t *idx)
 {
     int64_t off = t->offset;
@@ -63,6 +58,10 @@ int64_t torch_tensor_flat_offset(const torch_tensor *t, const int64_t *idx)
 
 double torch_tensor_get(const torch_tensor *t, int64_t i)
 {
+    if (i < 0 || i >= torch_tensor_numel(t)) {
+        torch_set_error("logical element index is outside the tensor");
+        return NAN;
+    }
     int64_t off;
     if (torch_tensor_is_contiguous(t)) {
         off = t->offset + i;
@@ -75,15 +74,15 @@ double torch_tensor_get(const torch_tensor *t, int64_t i)
         }
         off = torch_tensor_flat_offset(t, idx);
     }
-    if (t->dtype == TORCH_I64)
-        return (double)((int64_t *)t->storage->data)[off];
-    return ((float *)t->storage->data)[off];
+    return torch_get_elem(t, off);
 }
 
 static void storage_release(torch_storage *s)
 {
     if (--s->refcount > 0)
         return;
+    if (s->allocation_id)
+        torch_arena_free(s->arena, s->allocation_id);
     if (s->release)
         s->release(s->owner);
     else
@@ -91,21 +90,25 @@ static void storage_release(torch_storage *s)
     free(s);
 }
 
-static torch_storage *storage_alloc(size_t nbytes)
+static torch_storage *storage_alloc(size_t nbytes, int with_host)
 {
     torch_storage *s = calloc(1, sizeof(*s));
     if (!s) {
         torch_set_error("out of memory (storage)");
         return NULL;
     }
-    s->data = calloc(1, nbytes ? nbytes : 1);
-    if (!s->data) {
-        free(s);
-        torch_set_error("out of memory (%zu bytes)", nbytes);
-        return NULL;
+    if (with_host) {
+        s->data = calloc(1, nbytes ? nbytes : 1);
+        if (!s->data) {
+            free(s);
+            torch_set_error("out of memory (%zu bytes)", nbytes);
+            return NULL;
+        }
+        s->validity = TORCH_HOST_VALID;
     }
     s->nbytes = nbytes;
     s->refcount = 1;
+    s->device_ordinal = -1;
     return s;
 }
 
@@ -167,14 +170,18 @@ static int tensor_bytes(torch_dtype dt, int64_t n, size_t *bytes)
     return 0;
 }
 
-torch_tensor *torch_tensor_new(torch_dtype dt, torch_device dev,
-                               int ndim, const int64_t *shape)
+static torch_tensor *tensor_new(torch_dtype dt, torch_device dev,
+                                int ndim, const int64_t *shape, int with_host)
 {
+    if (torch_dtype_is_quant(dt)) {
+        torch_set_error("packed quantized storage must be created from a blob");
+        return NULL;
+    }
     int64_t n;
     size_t bytes;
     if (check_shape(ndim, shape, &n) || tensor_bytes(dt, n, &bytes))
         return NULL;
-    torch_storage *s = storage_alloc(bytes);
+    torch_storage *s = storage_alloc(bytes, with_host);
     if (!s)
         return NULL;
     torch_tensor *t = calloc(1, sizeof(*t));
@@ -191,6 +198,17 @@ torch_tensor *torch_tensor_new(torch_dtype dt, torch_device dev,
     t->storage = s;
     t->refcount = 1;
     return t;
+}
+
+torch_tensor *torch_tensor_new(torch_dtype dt, torch_device dev,
+                               int ndim, const int64_t *shape)
+{
+    return tensor_new(dt, dev, ndim, shape, 1);
+}
+
+torch_tensor *torch_tensor_new_device(torch_dtype dt, int ndim, const int64_t *shape)
+{
+    return tensor_new(dt, TORCH_KUDA, ndim, shape, 0);
 }
 
 torch_tensor *torch_tensor_view(torch_dtype dt, torch_device dev,
@@ -274,11 +292,22 @@ torch_tensor *torch_tensor_clone(const torch_tensor *t)
             torch_set_error("out of memory (quant clone)");
             return NULL;
         }
-        memcpy(buf, torch_tensor_data(t), nb);
-        return torch_from_blob(t->dtype, t->device, t->ndim, t->shape,
-                               buf, nb, free, NULL);
+        const void *src = torch_tensor_host_read(t);
+        if (!src) {
+            free(buf);
+            return NULL;
+        }
+        memcpy(buf, src, nb);
+        torch_tensor *copy = torch_from_blob(t->dtype, t->device, t->ndim, t->shape,
+                                             buf, nb, free, buf);
+        if (!copy)
+            free(buf);
+        return copy;
     }
-    torch_tensor *c = torch_tensor_new(t->dtype, t->device, t->ndim, t->shape);
+    torch_tensor *c = t->device == TORCH_KUDA && t->storage->allocation_id &&
+                      torch_tensor_numel(t)
+        ? torch_tensor_new_device(t->dtype, t->ndim, t->shape)
+        : torch_tensor_new(t->dtype, t->device, t->ndim, t->shape);
     if (!c)
         return NULL;
     if (torch_copy_(c, t) != 0) {
@@ -299,6 +328,13 @@ torch_tensor *torch_tensor_contiguous(const torch_tensor *t)
 
 torch_tensor *torch_tensor_to(const torch_tensor *t, torch_device dev)
 {
+    if (torch_arena_current() && dev == TORCH_KUDA && !torch_dtype_is_quant(t->dtype)) {
+        torch_dptr unused;
+        torch_mem_category category = t->storage->allocation_id
+            ? (torch_mem_category)t->storage->category : TORCH_MEM_WORKSPACE;
+        if (torch_tensor_device_read(t, category, &unused))
+            return NULL;
+    }
     if (t->device == dev) {
         torch_tensor_retain((torch_tensor *)t);
         return (torch_tensor *)t;
@@ -307,6 +343,18 @@ torch_tensor *torch_tensor_to(const torch_tensor *t, torch_device dev)
         /* host-master weight blob: retag the device, share the storage */
         return torch_tensor_view(t->dtype, dev, t->ndim, t->shape,
                                  t->strides, t->offset, t->storage);
+    }
+    if (torch_arena_current() && dev == TORCH_KUDA) {
+        return torch_tensor_view(t->dtype, dev, t->ndim, t->shape,
+                                 t->strides, t->offset, t->storage);
+    }
+    if (t->storage->allocation_id && dev == TORCH_CPU) {
+        torch_tensor *copy = torch_tensor_new(t->dtype, dev, t->ndim, t->shape);
+        if (copy && torch_copy_(copy, t)) {
+            torch_tensor_release(copy);
+            return NULL;
+        }
+        return copy;
     }
     torch_tensor *c = torch_tensor_clone(t);
     if (c)
@@ -357,7 +405,7 @@ torch_tensor *torch_arange(torch_device dev, double start, double end,
     torch_tensor *t = torch_tensor_new(TORCH_F32, dev, 1, &n);
     if (!t)
         return NULL;
-    float *p = torch_tensor_data(t);
+    float *p = torch_tensor_host_write(t);
     for (int64_t i = 0; i < n; i++)
         p[i] = (float)(start + (double)i * step);
     return t;
@@ -389,7 +437,7 @@ torch_tensor *torch_randn(torch_device dev, int ndim, const int64_t *shape)
     if (!t)
         return NULL;
     int64_t n = torch_tensor_numel(t);
-    float *p = torch_tensor_data(t);
+    float *p = torch_tensor_host_write(t);
     for (int64_t i = 0; i < n; i += 2) {
         double u1 = rng_uniform();
         double u2 = rng_uniform();
@@ -424,8 +472,10 @@ torch_tensor *torch_from_blob(torch_dtype dt, torch_device dev, int ndim,
         return NULL;
     }
     s->data = data;
-    s->nbytes = nbytes;
+    s->nbytes = need;
     s->refcount = 1;
+    s->device_ordinal = -1;
+    s->validity = TORCH_HOST_VALID;
     s->release = release;
     s->owner = owner;
     t->dtype = dt;
@@ -674,52 +724,20 @@ torch_tensor *torch_cat(torch_tensor *const *ts, int n, int dim)
     torch_tensor *out = torch_tensor_new(dt, dev, ndim, shape);
     if (!out)
         return NULL;
-    size_t es = torch_dtype_size(dt);
-    if (ndim == 1 && ts[0]->ndim == 0) {
-        /* scalars stack into 1-D */
-        for (int i = 0; i < n; i++) {
-            const torch_tensor *s = ts[i];
-            double v = s->dtype == TORCH_I64
-                ? (double)((int64_t *)s->storage->data)[s->offset]
-                : ((float *)s->storage->data)[s->offset];
-            if (dt == TORCH_I64)
-                ((int64_t *)torch_tensor_data(out))[i] = (int64_t)v;
-            else
-                ((float *)torch_tensor_data(out))[i] = (float)v;
+    int64_t start = 0;
+    for (int i = 0; i < n; ++i) {
+        int scalar = ts[i]->ndim == 0;
+        int64_t end = start + (scalar ? 1 : ts[i]->shape[dim]);
+        torch_tensor *part = scalar ? torch_select(out, 0, start)
+                                    : torch_slice(out, dim, start, end, 1);
+        if (!part || torch_copy_(part, ts[i])) {
+            torch_tensor_release(part);
+            torch_tensor_release(out);
+            return NULL;
         }
-        return out;
+        torch_tensor_release(part);
+        start = end;
     }
-    /* per-input base along dim; walk output coordinates odometer-style */
-    int64_t *bases = malloc((size_t)n * sizeof(int64_t));
-    if (!bases) {
-        torch_tensor_release(out);
-        torch_set_error("out of memory (cat)");
-        return NULL;
-    }
-    bases[0] = 0;
-    for (int i = 1; i < n; i++)
-        bases[i] = bases[i - 1] + ts[i - 1]->shape[dim];
-    int64_t total = torch_tensor_numel(out);
-    int64_t idx[TORCH_MAX_DIMS] = {0};
-    for (int64_t e = 0; e < total; e++) {
-        int64_t along = idx[dim];
-        int which = 0;
-        while (which + 1 < n && along >= bases[which + 1])
-            which++;
-        const torch_tensor *s = ts[which];
-        int64_t soff = s->offset;
-        for (int d = 0; d < ndim; d++)
-            soff += (d == dim ? along - bases[which] : idx[d]) * s->strides[d];
-        int64_t doff = torch_tensor_flat_offset(out, idx);
-        memcpy((char *)torch_tensor_data(out) + (size_t)doff * es,
-               (const char *)s->storage->data + (size_t)soff * es, es);
-        for (int d = ndim - 1; d >= 0; d--) {
-            if (++idx[d] < shape[d])
-                break;
-            idx[d] = 0;
-        }
-    }
-    free(bases);
     return out;
 }
 
@@ -732,13 +750,16 @@ int torch_fill_(torch_tensor *t, double value)
         return -1;
     }
     int64_t n = torch_tensor_numel(t);
+    void *host = torch_tensor_host_write(t);
+    if (!host)
+        return -1;
     if (torch_tensor_is_contiguous(t)) {
         if (t->dtype == TORCH_I64) {
-            int64_t *p = torch_tensor_data(t);
+            int64_t *p = host;
             for (int64_t i = 0; i < n; i++)
                 p[i] = (int64_t)value;
         } else {
-            float *p = torch_tensor_data(t);
+            float *p = host;
             for (int64_t i = 0; i < n; i++)
                 p[i] = (float)value;
         }
@@ -746,11 +767,11 @@ int torch_fill_(torch_tensor *t, double value)
     }
     int64_t idx[TORCH_MAX_DIMS] = {0};
     for (int64_t i = 0; i < n; i++) {
-        int64_t off = torch_tensor_flat_offset(t, idx);
+        int64_t off = torch_tensor_flat_offset(t, idx) - t->offset;
         if (t->dtype == TORCH_I64)
-            ((int64_t *)t->storage->data)[off] = (int64_t)value;
+            ((int64_t *)host)[off] = (int64_t)value;
         else
-            ((float *)t->storage->data)[off] = (float)value;
+            ((float *)host)[off] = (float)value;
         for (int d = t->ndim - 1; d >= 0; d--) {
             if (++idx[d] < t->shape[d])
                 break;
@@ -763,6 +784,60 @@ int torch_fill_(torch_tensor *t, double value)
 int torch_zero_(torch_tensor *t)
 {
     return torch_fill_(t, 0.0);
+}
+
+static int64_t last_element(const torch_tensor *t)
+{
+    /* All offsets of nonempty views were checked when constructed. */
+    int64_t last = t->offset;
+    for (int d = 0; d < t->ndim; ++d)
+        last += (t->shape[d] - 1) * t->strides[d];
+    return last;
+}
+
+static int device_copy(torch_tensor *dst, const torch_tensor *src, const int64_t *ss)
+{
+    torch_storage *ds = dst->storage, *s = src->storage;
+    torch_mem_category source_category = s->allocation_id
+        ? (torch_mem_category)s->category : TORCH_MEM_WORKSPACE;
+    torch_mem_category dest_category = ds->allocation_id
+        ? (torch_mem_category)ds->category : TORCH_MEM_WORKSPACE;
+    torch_dptr ignored;
+    if (torch_tensor_device_read(src, source_category, &ignored) ||
+        torch_tensor_device_write(dst, dest_category, 0, &ignored))
+        return -1;
+    /* Coalesce the contiguous suffix of both views. Remaining dimensions
+     * issue bounded D2D copies at the original storage offsets. */
+    int outer = dst->ndim;
+    int64_t run = 1;
+    while (outer > 0) {
+        int d = outer - 1;
+        if (dst->shape[d] != 1 && (dst->strides[d] != run || ss[d] != run))
+            break;
+        run *= dst->shape[d];
+        --outer;
+    }
+    const size_t es = torch_dtype_size(dst->dtype);
+    int64_t idx[TORCH_MAX_DIMS] = {0};
+    int64_t rows = torch_tensor_numel(dst) / run;
+    for (int64_t row = 0; row < rows; ++row) {
+        int64_t from = src->offset, to = dst->offset;
+        for (int d = 0; d < outer; ++d) {
+            from += idx[d] * ss[d];
+            to += idx[d] * dst->strides[d];
+        }
+        if (torch_arena_d2d(ds->arena, ds->allocation_id, (size_t)to * es,
+                            s->allocation_id, (size_t)from * es, (size_t)run * es)) {
+            torch_tensor_device_abort(dst);
+            return -1;
+        }
+        for (int d = outer - 1; d >= 0; --d) {
+            if (++idx[d] < dst->shape[d])
+                break;
+            idx[d] = 0;
+        }
+    }
+    return torch_tensor_device_commit(dst);
 }
 
 int torch_copy_(torch_tensor *dst, const torch_tensor *src)
@@ -788,25 +863,56 @@ int torch_copy_(torch_tensor *dst, const torch_tensor *src)
         ss[i] = sz == 1 ? 0 : st;
     }
     int64_t n = torch_tensor_numel(dst);
+    if (!n)
+        return 0;
+    if (dst->storage == src->storage) {
+        int identical = dst->dtype == src->dtype && dst->offset == src->offset;
+        for (int d = 0; d < dst->ndim; ++d)
+            if (dst->shape[d] > 1 && dst->strides[d] != ss[d])
+                identical = 0;
+        if (identical)
+            return 0;
+        if (dst->dtype != src->dtype ||
+            (dst->offset <= last_element(src) && src->offset <= last_element(dst))) {
+            torch_set_error("copy_: overlapping views of the same storage");
+            return -1;
+        }
+    }
+    if (dst->device == TORCH_KUDA && dst->dtype == src->dtype &&
+        (dst->storage->allocation_id || src->storage->allocation_id))
+        return device_copy(dst, src, ss);
+
+    const char *source = torch_tensor_host_read(src);
+    if (!source)
+        return -1;
+    char *target = torch_tensor_host_write(dst);
+    if (!target)
+        return -1;
+    if (dst->storage == src->storage)
+        source = torch_tensor_host_read(src);
+    size_t dst_size = torch_dtype_size(dst->dtype);
+    size_t src_size = torch_dtype_size(src->dtype);
+    if (dst->dtype == src->dtype && torch_tensor_numel(src) == n &&
+        torch_tensor_is_contiguous(dst) && torch_tensor_is_contiguous(src)) {
+        memcpy(target, source, (size_t)n * dst_size);
+        return 0;
+    }
     int64_t idx[TORCH_MAX_DIMS] = {0};
-    int64_t soff = src->offset;
     for (int64_t i = 0; i < n; i++) {
-        int64_t doff = torch_tensor_flat_offset(dst, idx);
-        double v;
-        if (src->dtype == TORCH_I64)
-            v = (double)((int64_t *)src->storage->data)[soff];
+        int64_t doff = torch_tensor_flat_offset(dst, idx) - dst->offset;
+        int64_t soff = 0;
+        for (int d = 0; d < dst->ndim; ++d)
+            soff += idx[d] * ss[d];
+        if (dst->dtype == src->dtype)
+            memcpy(target + (size_t)doff * dst_size, source + (size_t)soff * src_size, dst_size);
+        else if (dst->dtype == TORCH_I64)
+            ((int64_t *)target)[doff] = (int64_t)((const float *)source)[soff];
         else
-            v = ((float *)src->storage->data)[soff];
-        if (dst->dtype == TORCH_I64)
-            ((int64_t *)dst->storage->data)[doff] = (int64_t)v;
-        else
-            ((float *)dst->storage->data)[doff] = (float)v;
+            ((float *)target)[doff] = (float)((const int64_t *)source)[soff];
         for (int d = dst->ndim - 1; d >= 0; d--) {
-            soff += ss[d];
             if (++idx[d] < dst->shape[d])
                 break;
             idx[d] = 0;
-            soff -= ss[d] * dst->shape[d];
         }
     }
     return 0;

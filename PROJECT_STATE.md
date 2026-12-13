@@ -23,14 +23,20 @@ The acceptance contract is the December 12, 2026 build specification (SHA-256 `4
 - CUDA and KUDA SIM each reserved and released the default 4,096 MiB arena. Both passed alignment, fragmentation, reconciliation, copy and release tests. CUDA's whole-device free memory was 7,336,886,272 bytes after warmup, fell by 4,294,967,296 bytes on reservation and returned to the initial value after release in this run. The [arena transcript](kudapool/results/arena/verification.txt) records both sets of measurements and the commands.
 - Deterministic failure tests covered both driver allocations during open, both host metadata allocations, a failed warmup launch and a failed allocation split. Compute Sanitizer memcheck reported zero errors and zero leaked bytes on the native arena suite. All 83 original PyTorch C checks passed on the updated simulator.
 
-## Next action
+## Milestone 3 · Verified December 13, 2026
 
 The tensor shape and view constructors now check dimension products, byte counts, storage bounds and positive slice arithmetic. Both host builds passed the five new regression cases and reran the existing compatibility, lifecycle and backend smoke suites.
 
+Tensor views now share allocation IDs and host/device validity. Both backends passed alias tests for base release, device writes, explicit downloads, host invalidation, strided D2D clones, overlapping copies, immutable Python buffers and 10,000 consecutive allocate/view/write/free cycles. The native storage suite passed memcheck and initcheck, with zero leaked bytes. Legacy KUDA dispatch refuses arena-mode operations until they have a resident implementation. [Storage verification](kudapool/results/storage/verification.txt)
+
+## Workloads and reference
+
 The locked tooling environment prepared 128 development and 512 reporting prompts with the pinned Qwen tokenizer. Two runs produced byte-identical manifests and token arrays, and the verification checked disjointness, ordering, partition, token range and hashes. The local files are in `~/kudapool-data/workloads`. [Workload verification](kudapool/results/workload/verification.json)
 
-The CPU FP32 Oracle verified the tied input/output embeddings and 1,976,131,072 unique parameter bytes. It recorded 512 finite logit vectors from the fixed 32 prompts. An independent binary read verified each greedy token, margin, vector offset and the file hash. The local replay files are in `~/kudapool-data/reference`. [Reference verification](kudapool/results/reference/verification.json)
+The CPU FP32 oracle verified the tied input/output embeddings and 1,976,131,072 unique parameter bytes. It recorded 512 finite logit vectors from the fixed 32 prompts. An independent binary read verified each greedy token, margin, vector offset and the file hash. The local replay files are in `~/kudapool-data/reference`. [Reference verification](kudapool/results/reference/verification.json)
 
-Implement shared-storage coherence and lifetime, including host materialization, alias mutation, contiguous and strided device copies, and an audit of every host pointer access. Use the arena for all resident allocations. Then wire resident operators and test tiny prefill and decode against the independent oracle.
+## Next action
 
-Shared-storage residency, paged GPU KV, Qwen inference, serving changes, QEMU validation, comparative profiling, report, demo and the v1 release remain pending.
+Implement the private FP32 resident operators with shared CUDA/SIM ABI, shape and stride validation, and logical read/write ranges. Wire the real model and tiny fixture to those operators. Verify tiny prefill and decode against the independent oracle, then run the saved real-model reference suite on native CUDA.
+
+Paged GPU KV, GPU Qwen inference, serving integration, QEMU validation, comparative profiling, report, demo and the v1 release remain pending.

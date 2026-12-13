@@ -14,9 +14,9 @@
  * elementwise / reduction / in-place op rejects them.  .to(device) only
  * retags the host blob, .to(float32) / torch_dequantize expands to fp32.
  *
- * Storage model: every tensor keeps its data in host memory; `device`
- * selects where ops execute.  A KUDA op uploads contiguous inputs, launches,
- * and downloads the result.  .to(device) therefore only retags + copies.
+ * Tensor views share host and device validity through torch_storage.
+ * The compatibility dispatcher uses transient device buffers when an
+ * arena is absent. Arena-based code uses explicit device accessors.
  *
  * Single-threaded by contract (KUDA contexts are process-level and the
  * library is not thread safe).  Errors: ops return NULL / -1 and set a
@@ -48,6 +48,13 @@ typedef struct torch_storage {
     int refcount;
     void (*release)(void *owner);   /* optional external-owner hook */
     void *owner;
+    struct torch_arena *arena;
+    uint64_t allocation_id;
+    uint64_t version;
+    unsigned validity;
+    int category;
+    int device_ordinal;
+    unsigned immutable_host : 1;
 } torch_storage;
 
 typedef struct torch_tensor {
@@ -85,7 +92,11 @@ torch_tensor *torch_tensor_contiguous(const torch_tensor *t);
 torch_tensor *torch_tensor_to(const torch_tensor *t, torch_device dev);
 int64_t torch_tensor_numel(const torch_tensor *t);
 int torch_tensor_is_contiguous(const torch_tensor *t);
-void *torch_tensor_data(const torch_tensor *t); /* host master copy */
+/* Pointers may be used until the next mutation of any alias. */
+const void *torch_tensor_host_read(const torch_tensor *t);
+void *torch_tensor_host_write(torch_tensor *t);
+/* Legacy mutable accessor. Prefer an explicit read or write. */
+void *torch_tensor_data(const torch_tensor *t);
 int64_t torch_tensor_flat_offset(const torch_tensor *t, const int64_t *idx);
 /* logical flat index (0..numel) -> value as double, stride-aware */
 double torch_tensor_get(const torch_tensor *t, int64_t i);

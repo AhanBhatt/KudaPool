@@ -1,0 +1,4 @@
+========= COMPUTE-SANITIZER
+cuda-host: CPU and device aliases, exact copies and 10,000 allocate/view/write/free cycles passed
+========= LEAK SUMMARY: 0 bytes leaked in 0 allocations
+========= ERROR SUMMARY: 0 errors
