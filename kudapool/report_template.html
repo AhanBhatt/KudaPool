@@ -169,24 +169,29 @@ function compare() {
     const thead=node("thead"), tbody=node("tbody");thead.append(header);table.append(thead,tbody);
     const fields=[["H2D",r=>bytes(tot(r.transfers.h2d_bytes))],["D2H",r=>bytes(tot(r.transfers.d2h_bytes))],
       ["Completed",r=>r.summary.completed+" / "+r.summary.offered]];
-    if(!run.profiled)fields.unshift(["TTFT median",r=>millis(r.summary.ttft_p50_ns)],
-      ["Latency median",r=>millis(r.summary.latency_p50_ns)],
-      ["Generated tokens/s",r=>r.summary.generated_tokens_per_s.toFixed(2)]);
+    const isNatural=family.startsWith("natural-");
+    const overload=isNatural&&pair.some(r=>!r.summary.valid_main_comparison);
+    if(!run.profiled)fields.unshift(["Generated tokens/s",r=>r.summary.generated_tokens_per_s.toFixed(2)],
+      ["Completed requests/s",r=>r.summary.completed_per_s.toFixed(3)]);
+    if(!run.profiled&&!overload)fields.unshift(["TTFT median",r=>millis(r.summary.ttft_p50_ns)],
+      ["Latency median",r=>millis(r.summary.latency_p50_ns)]);
     if(family.startsWith("shape-"))fields.splice(2,0,
       ["TTFT range",r=>msRange(r.summary.ttft_range_ns)], ["Latency range",r=>msRange(r.summary.latency_range_ns)]);
-    if(family.startsWith("natural-"))fields.splice(1,0,
+    if(isNatural&&!overload)fields.splice(1,0,
       ["TTFT p95",r=>millis(r.summary.ttft_p95_ns)], ["Latency p95",r=>millis(r.summary.latency_p95_ns)]);
+    if(overload)fields.push(["Rejected",r=>r.summary.rejected], ["Timed out",r=>r.summary.timeouts]);
     fields.forEach(([label,measure])=>{const row=node("tr");row.append(node("td",label),...pair.map(r=>node("td",measure(r))));tbody.append(row);});
     $("comparison").replaceChildren(table);
-    if(family.startsWith("natural-")&&data.calibration) {
+    if(isNatural&&data.calibration) {
       const a=data.natural;
       const text="Offered "+data.calibration.arrival_rate.toFixed(3)+" requests/s across each replay. ";
       const eager=a.eager.range_run_p95_ns, resident=a.resident.range_run_p95_ns;
       const note=a.eager.primary_valid&&a.resident.primary_valid?
         "TTFT p95 across seeds was "+msRange(eager)+" eager and "+msRange(resident)+" resident.":
-        "Primary TTFT requires all requests completed in all six runs.";
+        "The primary six-run comparison requires full completion.";
       $("comparison").append(node("p",text+note,"subtitle"));
     }
+    if(overload)$("comparison").append(node("p","Overload result. The paired latency comparison is unavailable.","subtitle"));
   }
   const c=data.oracle;
   $("evidence").textContent="Raw run "+run.raw_directory+

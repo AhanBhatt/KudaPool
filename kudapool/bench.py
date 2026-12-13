@@ -320,8 +320,10 @@ def run_case(args, settings, verified, run_id, mode, warm, measured, **policy):
         print(json.dumps(result), flush=True)
         return result
     except BaseException as error:
+        status = "interrupted" if isinstance(error, KeyboardInterrupt) else "failed"
         with index.open("a", encoding="utf-8") as log:
-            append(log, {"run": run_id, "status": "failed", "reason": str(error)})
+            append(log, {"run": run_id, "status": status,
+                         "reason": str(error) or type(error).__name__})
         raise
     finally:
         if engine:

@@ -16,6 +16,24 @@
       "driver_allocations": {},
       "duration_ns": 1123468151
     },
+    "setup": {
+      "h2d_bytes": {
+        "bytes": 1976655372,
+        "calls": 293
+      },
+      "d2h_bytes": {
+        "bytes": 4,
+        "calls": 1
+      },
+      "d2d_bytes": {
+        "bytes": 0,
+        "calls": 0
+      },
+      "driver_allocations": {
+        "cuMemAlloc_v2": 2
+      },
+      "duration_ns": 3913206916
+    },
     "measured": {
       "h2d_bytes": {
         "bytes": 16105603588,
@@ -54,6 +72,29 @@
         "metadata": 0,
         "alignment": 0
       }
+    },
+    "app_copy_calls": {
+      "h2d_calls": {
+        "weights": 2382,
+        "kv": 768,
+        "workspace": 3873,
+        "metadata": 2848,
+        "alignment": 0
+      },
+      "d2h_calls": {
+        "weights": 0,
+        "kv": 768,
+        "workspace": 2912,
+        "metadata": 8,
+        "alignment": 0
+      },
+      "d2d_calls": {
+        "weights": 0,
+        "kv": 0,
+        "workspace": 0,
+        "metadata": 0,
+        "alignment": 0
+      }
     }
   },
   "resident": {
@@ -72,6 +113,24 @@
       },
       "driver_allocations": {},
       "duration_ns": 334574975
+    },
+    "setup": {
+      "h2d_bytes": {
+        "bytes": 1976655372,
+        "calls": 293
+      },
+      "d2h_bytes": {
+        "bytes": 4,
+        "calls": 1
+      },
+      "d2d_bytes": {
+        "bytes": 0,
+        "calls": 0
+      },
+      "driver_allocations": {
+        "cuMemAlloc_v2": 2
+      },
+      "duration_ns": 3459915844
     },
     "measured": {
       "h2d_bytes": {
@@ -111,6 +170,36 @@
         "metadata": 0,
         "alignment": 0
       }
+    },
+    "app_copy_calls": {
+      "h2d_calls": {
+        "weights": 0,
+        "kv": 0,
+        "workspace": 0,
+        "metadata": 48,
+        "alignment": 0
+      },
+      "d2h_calls": {
+        "weights": 0,
+        "kv": 0,
+        "workspace": 0,
+        "metadata": 8,
+        "alignment": 0
+      },
+      "d2d_calls": {
+        "weights": 0,
+        "kv": 0,
+        "workspace": 0,
+        "metadata": 0,
+        "alignment": 0
+      }
     }
+  },
+  "match": {
+    "kernels": 3112,
+    "steps": 8,
+    "requests": 2,
+    "kernel_and_launch_shape_sha256": "8400b33f3d906d47bc376010725ae86c05ca1fa617fdd539e9320c076d1a6a5b",
+    "module_sha256": "ad510689d126e6f770904ccd96ea0510b70b11f73fc37cfc403b910b88460fde"
   }
 }

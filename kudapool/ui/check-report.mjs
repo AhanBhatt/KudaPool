@@ -5,7 +5,7 @@ import { chromium } from "playwright";
 
 const [input, screenshot] = process.argv.slice(2);
 if (!input) throw new Error("Usage: npm run check -- REPORT.html [SCREENSHOT.png]");
-const browser = await chromium.launch({channel: "chrome", headless: true});
+const browser = await chromium.launch({channel: "chrome", headless: true, args: ["--disable-gpu"]});
 try {
   const page = await browser.newPage({viewport: {width: 1360, height: 1000}, offline: true});
   const errors = [];

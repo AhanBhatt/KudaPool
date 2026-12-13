@@ -12,6 +12,29 @@ decoder on the RTX 5070. Comparative benchmarks and the release remain
 in progress.
 See [PROJECT_STATE.md](PROJECT_STATE.md) for the current checkpoint.
 
+## Measured shape sweep
+
+Each cell ran four warm-up requests and 16 measured requests with 32 generated
+tokens each. The inputs are synthetic token sequences. The two modes used the
+same FP32 CUDA module, engine settings, step schedule, and token outputs in
+every cell.
+
+| Input tokens | Active cap | Eager median TTFT (ms) | Resident median TTFT (ms) | Eager tokens/s | Resident tokens/s |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 128 | 1 | 314.07 | 47.22 | 4.83 | 48.56 |
+| 128 | 4 | 343.06 | 54.57 | 16.23 | 132.76 |
+| 512 | 1 | 1,327.27 | 243.55 | 3.29 | 20.62 |
+| 512 | 4 | 1,517.13 | 303.50 | 11.07 | 63.18 |
+| 1,536 | 1 | 4,527.22 | 1,005.41 | 2.62 | 14.45 |
+| 1,536 | 4 | 7,173.43 | 1,828.26 | 5.89 | 24.65 |
+
+The matched Nsight replay checked 3,112 kernel launches with the same names,
+grid and block sizes, and dynamic shared-memory sizes in the same order.
+Generation used 16,105,603,588 bytes of H2D copies and 236,383,296 bytes of D2H
+copies in eager mode. Resident mode used 9,872 bytes of metadata H2D and 64
+bytes of output IDs D2H. Neither mode made driver allocations in the measured
+generation range. [Nsight reconciliation](kudapool/results/profiler/nsight_summary.json)
+
 ## Verify the device-memory arena
 
 ```bash

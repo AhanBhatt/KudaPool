@@ -1,11 +1,15 @@
 """Verify locked run coverage, raw metrics, transfer boundaries and pressure outputs."""
 
 import argparse
+from hashlib import sha256
+import json
 import math
 from pathlib import Path
 from statistics import median
 
-from .bench import percentile, value_range, write_json
+from . import backend
+from .bench import arrival_trace, percentile, value_range, write_json
+from .plan import CONFIG
 from .report import load, records
 
 MODES = ("eager", "resident")
@@ -21,7 +25,7 @@ def require(ok, message):
         raise ValueError(message)
 
 
-def audit_run(root):
+def audit_run(root, contract):
     s = load(root / "summary.json")
     env = load(root / "environment.json")
     request_rows = records(root / "requests.jsonl")
@@ -35,12 +39,39 @@ def audit_run(root):
     check(s["run_id"] == root.name and s["finished"], "invalid final summary")
     check(len(requests) == len(request_rows) == s["offered"], "missing or duplicated request rows")
     check(len(steps) == len(allocations) == s["steps"], "missing step or allocation rows")
-    check(env["backend"]["backend"] == "cuda-host" and env["backend"]["compute_capability"] == [12, 0],
-          "incorrect device provenance")
+    identity = env["backend"]
+    check(identity["backend"] == "cuda-host" and identity["device"] == backend.GPU and
+          identity["compute_capability"] == [12, 0] and identity["links_libcuda"] and
+          not identity["contains_ku_symbols"] and identity["project_commit"] == contract["project_commit"],
+          "incorrect device or source provenance")
+    settings = contract["settings"].copy()
+    if root.name.startswith("pressure-"):
+        settings["kv_mib"] = int(root.name.split("-")[1])
+    check(env["settings"] == settings and s["mode"] == env["mode"], "run settings changed")
+    warm = 4 if root.name.startswith("shape-") else 0 if root.name.startswith("pressure-") else 8
+    check(s["warmup"]["offered"] == s["warmup"]["completed"] == warm, "excluded warm-up count")
+
+    ledger = env["load_stats"]
+    arenas = sorted(env["arena_map"], key=lambda region: region["offset_bytes"])
+    end = 0
+    for region in arenas:
+        start = region["offset_bytes"]
+        check(start % 256 == 0 and start >= end, "misaligned or overlapping arena allocations")
+        end = start + region["aligned_bytes"]
+    check(ledger["suballocation_count"] == len(arenas) == 293 and
+          ledger["device_allocation_count"] == 1 and
+          sum(x["aligned_bytes"] for x in arenas) == ledger["live_aligned_bytes"] and
+          sum(x["payload_bytes"] for x in arenas) == ledger["live_payload_bytes"] and
+          ledger["live_aligned_bytes"] + ledger["free_bytes"] == ledger["arena_reserved_bytes"] and
+          end <= ledger["arena_reserved_bytes"] and
+          env["startup"]["device_free_before_reserve"] >= ledger["arena_reserved_bytes"] + (512 << 20),
+          "startup reservation and allocation census disagreed")
     completed = [r for r in request_rows if r["status"] == "completed"]
     counts = {"completed": "completed", "cancelled": "cancelled", "rejected": "rejected", "timeouts": "timeout"}
+    check(all(r["status"] in counts.values() for r in request_rows), "unexpected request status")
     for field, status in counts.items():
         check(s[field] == sum(r["status"] == status for r in request_rows), f"{field} count")
+    check(s["valid_main_comparison"] == (s["offered"] == s["completed"]), "incorrect comparison status")
     for r in request_rows:
         check(r["generated_tokens"] == len(r["generated_ids"]) == len(r["token_ns"]), "token census")
         check(r["latency_ns"] == r["completed_ns"] - r["arrival_ns"], "request latency")
@@ -85,23 +116,45 @@ def audit_run(root):
                   "non-token resident downloads")
     if s["mode"] == "resident":
         check(all(h2d[c] == d2h[c] == 0 for c in PROTECTED), "protected tensors crossed the host boundary")
+    schedule = [(step["rows"], step["requests"]) for step in steps]
     return {"summary": s, "requests": requests, "h2d_bytes": h2d, "d2h_bytes": d2h,
+            "module_sha256": identity["module_sha256"],
+            "schedule_sha256": sha256(json.dumps(schedule, sort_keys=True).encode()).hexdigest(),
             "cold_load_ns": env["cold_load_ns"], "startup": env["startup"],
             "load_stats": env["load_stats"], "peak_logical_kv_bytes": max(
                 step["memory"]["logical_kv_used_bytes"] for step in steps)}
 
 
 def audit(root, partial):
+    contract = load(root / "benchmark_contract.json")
+    manifest_path = root / "workload_manifest.json"
+    manifest = load(manifest_path)
+    locked = load(root / "assets.lock.json")
+    require(contract["settings"] == load(CONFIG), "benchmark settings differ from the locked configuration")
+    require(contract["workload_manifest_sha256"] == backend.digest(manifest_path) and
+            contract["model_sha256"] == locked["model"]["files"]["model.safetensors"]["sha256"] ==
+            "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+            "benchmark workload or pinned checkpoint hash changed")
+    report_rows = manifest["splits"]["reporting"]["rows"]
+    report_lengths = {row["id"]: row["token_count"] for row in report_rows}
+    require(len(report_lengths) == 512, "reporting manifest is incomplete")
     shape_pairs = [f"shape-{p}-c{n}" for p, n in SHAPES]
     natural_pairs = [f"natural-s{s}" for s in SEEDS]
     pressure = [f"pressure-{p}-{case}-resident" for p in POOLS for case in CASES]
     expected = {f"{pair}-{mode}" for pair in shape_pairs + natural_pairs for mode in MODES}
     expected.update([*pressure, "calibration-eager"])
-    captured = {path.parent.name: audit_run(path.parent) for path in sorted(root.glob("*/summary.json"))
+    captured = {path.parent.name: audit_run(path.parent, contract) for path in sorted(root.glob("*/summary.json"))
                 if "-previous-" not in path.parent.name}
     require(not (captured.keys() - expected), "unknown run IDs")
     missing = sorted(expected - captured.keys())
     require(partial or not missing, f"missing locked results: {missing}")
+    require(len({run["module_sha256"] for run in captured.values()}) <= 1, "the compiled module changed between runs")
+    index = records(root / "run_index.jsonl")
+    if not partial:
+        completions = {r["run"]: r for r in index if r["status"] == "complete"}
+        require(completions.keys() == captured.keys() and all(
+            entry["completed"] == captured[run]["summary"]["completed"] for run, entry in completions.items()),
+            "run index does not reconcile with completed run summaries")
 
     measured = {}
     for pair in shape_pairs + natural_pairs:
@@ -116,10 +169,17 @@ def audit(root, partial):
                                           and r["status"] == "completed"
                                           for run in (a, b) for r in run["requests"].values()),
                     f"{pair}: shape measurement missed the contract")
+            require(a["schedule_sha256"] == b["schedule_sha256"], f"{pair}: controlled step schedule differed")
         else:
-            arrivals = load(root / f"arrivals-{pair.split('s')[-1]}.json")["arrival_ns_from_start"]
-            require(len(ids) == 512 and ids == arrivals.keys() and all(
-                r["arrival_ns"] == arrivals[r["id"]] for run in (a, b) for r in run["requests"].values()),
+            seed = int(pair.removeprefix("natural-s"))
+            arrival_file = load(root / f"arrivals-{seed}.json")
+            arrivals = arrival_file["arrival_ns_from_start"]
+            require(arrival_file["seed"] == seed and arrivals == arrival_trace(
+                report_rows, seed=seed, rate=arrival_file["arrival_rate"]), f"{pair}: arrival RNG differed")
+            require(ids == report_lengths.keys() == arrivals.keys() and all(
+                r["arrival_ns"] == arrivals[r["id"]] and r["prompt_tokens"] == report_lengths[r["id"]] and
+                (r["status"] != "completed" or r["generated_tokens"] == 32)
+                for run in (a, b) for r in run["requests"].values()),
                 f"{pair}: scheduled arrival trace changed")
         for key in ids:
             require(a["requests"][key]["prompt_tokens"] == b["requests"][key]["prompt_tokens"],
