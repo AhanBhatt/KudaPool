@@ -19,9 +19,7 @@ trap 'rm -r -- "$scratch"' EXIT
 raw="$scratch/kudapool-v1.0-evidence"
 mkdir -p -- "$raw/benchmark" "$raw/profiles" "$raw/native-checks" "$raw/upstream-patches"
 "$python" -m kudapool.audit_results "$benchmark" --output "$raw/benchmark-audit.json"
-"$python" -m kudapool.report --results "$benchmark" --profile-results "$profiles" \
-    --output "$output/kudapool-report.html"
-mv -- "$output/summary.json" "$output/kudapool-summary.json"
+"$python" -m kudapool.results_markdown "$raw/benchmark-audit.json" "$raw/BENCHMARK.md"
 
 cp -a -- "$benchmark/." "$raw/benchmark/"
 for mode in eager resident; do
@@ -32,11 +30,27 @@ for mode in eager resident; do
         cp -- "$profiles/$mode.$suffix" "$raw/profiles/"
     done
 done
-cp -- "$profiles/nsight_summary.json" "$raw/profiles/"
+"$python" -m kudapool.trace_audit "$raw/profiles" > "$raw/profiles/audit.txt"
 for required in budgets.json upstream-policy.json fixed-logits.json tiny-cuda-host.json tiny-sim.json \
     tiny-memcheck.txt tiny-initcheck.txt; do
     cp -- "$checks/$required" "$raw/native-checks/"
 done
+"$python" - "$raw/native-checks" <<'PY'
+import json
+from pathlib import Path
+import sys
+
+checks = Path(sys.argv[1])
+for path in checks.glob("*.json"):
+    if not json.loads(path.read_text(encoding="utf-8"))["passed"]:
+        raise SystemExit(f"Failed native or simulator verification in {path.name}")
+for path in checks.glob("tiny-*check.txt"):
+    if "ERROR SUMMARY: 0 errors" not in path.read_text(encoding="utf-8"):
+        raise SystemExit(f"Missing clean sanitizer verdict in {path.name}")
+PY
+"$python" -m kudapool.report --results "$raw/benchmark" --profile-results "$raw/profiles" \
+    --output "$output/kudapool-report.html"
+mv -- "$output/summary.json" "$output/kudapool-summary.json"
 git archive HEAD LICENSE assets.lock.json kudapool/results | tar -xf - -C "$raw"
 bash kudapool/scripts/upstream-patches.sh "$raw/upstream-patches"
 git rev-parse HEAD > "$raw/release-source.txt"

@@ -234,7 +234,8 @@ def audit(root, partial):
             natural[mode] = {"valid_all_seeds": valid, "median_run_p95_ns": median(spread) if valid else None,
                              "spread_run_p95_ns": value_range(sorted_tails)}
 
-    return {"passed": not missing, "missing": missing, "calibration": calibration, "natural": natural,
+    return {"passed": not missing, "missing": missing, "contract": contract,
+            "calibration": calibration, "natural": natural,
             "matched_pairs": measured,
             "runs": {name: {k: v for k, v in row.items() if k != "requests"} for name, row in captured.items()}}
 

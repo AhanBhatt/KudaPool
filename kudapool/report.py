@@ -85,7 +85,7 @@ def run_data(root, profile_mode=None):
                     "compute_capability": env["backend"]["compute_capability"]},
         "kv": env["plan"]["kv"], "startup": env["startup"],
         "gpu_before": env.get("gpu_before"), "gpu_after": env.get("gpu_after"),
-        "cold_load_ns": env["cold_load_ns"], "raw_directory": root.name,
+        "cold_load_ns": env["cold_load_ns"], "raw_directory": "profiles" if profile_mode else root.name,
         "profiled": bool(profile_mode),
     }
 

@@ -96,6 +96,7 @@ recorded step. [Nsight Systems user guide](https://docs.nvidia.com/nsight-system
 tar -xzf kudapool-v1.0-evidence.tar.gz
 EVIDENCE="$PWD/kudapool-v1.0-evidence"
 python3.12 -m kudapool.audit_results "$EVIDENCE/benchmark" --output replay/audit.json
+python3.12 -m kudapool.results_markdown replay/audit.json replay/BENCHMARK.md
 python3.12 -m kudapool.trace_audit "$EVIDENCE/profiles"
 python3.12 -m kudapool report --results "$EVIDENCE/benchmark" \
   --profile-results "$EVIDENCE/profiles" --output replay/kudapool-report.html
@@ -109,6 +110,11 @@ replay offline at desktop and mobile widths. To regenerate the recorded demo,
 generate a report with `--demo`, run `npx playwright install ffmpeg` in
 `kudapool/ui`, and run `npm run record -- PATH_TO_DEMO_REPORT PATH_TO_VIDEO.webm`.
 Encode the recording with `ffmpeg -i input.webm -c:v libx264 -pix_fmt yuv420p -movflags +faststart output.mp4`.
+
+With the complete captures, native verification outputs and MP4 available,
+`bash kudapool/scripts/package-release.sh BENCHMARK PROFILES CHECKS DEMO_MP4 OUTPUT`
+validates the inputs and writes the release HTML, machine summary, compressed
+evidence, video and SHA-256 manifest.
 
 ## Review the upstream changes
 
