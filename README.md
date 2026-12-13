@@ -5,11 +5,24 @@ and vLLM subsets. The separate C `libllm` engine already supports persistent
 device buffers. This checkout retains the [Apache 2.0 license](LICENSE) and
 history of [EwokOS projects](https://github.com/MisaZhu/ewokos.projects/tree/aa3f0950dbe1b706a0bb88994633d80e05d470ce).
 
-This first pass covers [the original tests and inherited failures](kudapool/BASELINE.md),
-asset verification and a native CUDA backend smoke test. The framework still
-uses upstream host storage and hybrid dispatch. The fixed arena, resident
-Qwen path, comparative benchmarks and release remain future work.
+The project covers [the original tests and inherited failures](kudapool/BASELINE.md),
+asset verification, a native CUDA backend and a verified device-memory arena.
+The framework still uses upstream host storage and hybrid dispatch. The
+resident Qwen path, comparative benchmarks and release remain future work.
 See [PROJECT_STATE.md](PROJECT_STATE.md) for the current checkpoint.
+
+## Verify the device-memory arena
+
+```bash
+bash kudapool/scripts/check-arena.sh
+```
+
+The test reserves 4,096 MiB on each backend and then releases it. It also
+uses a separate 1 KiB arena to verify exact allocation offsets, accounting
+and copy ranges. Allocation faults and partial initialization failures are
+covered by the injected test cases. The transcript includes the native
+memcheck run and device-wide free memory before reservation, after
+reservation and after release. [Arena verification](kudapool/results/arena/verification.txt)
 
 ## Verify the native backend
 

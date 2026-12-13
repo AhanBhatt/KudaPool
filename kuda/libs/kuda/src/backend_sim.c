@@ -24,7 +24,7 @@ struct kuda_sim_dim3 kuda_sim_blockIdx;
 struct kuda_sim_dim3 kuda_sim_blockDim;
 struct kuda_sim_dim3 kuda_sim_gridDim;
 
-#define SIM_ALLOC_HDR 16 /* bytes; keeps returned pointers 16-aligned */
+#define SIM_ALLOC_ALIGNMENT 256u
 
 /* Every device allocation is tracked so frees and copies can be validated
  * against live ranges (NVIDIA rejects foreign pointers with INVALID_VALUE)
@@ -32,14 +32,13 @@ struct kuda_sim_dim3 kuda_sim_gridDim;
 struct sim_alloc {
     struct sim_alloc *next;
     size_t size;
+    uintptr_t base;
 };
 
 struct sim_ctx {
     struct sim_alloc *allocs;
     size_t used;
 };
-
-typedef char sim_alloc_hdr_fits[sizeof(struct sim_alloc) <= SIM_ALLOC_HDR ? 1 : -1];
 
 static size_t sim_total_mem(void)
 {
@@ -49,7 +48,7 @@ static size_t sim_total_mem(void)
 
 static uintptr_t sim_base(const struct sim_alloc *a)
 {
-    return (uintptr_t)a + SIM_ALLOC_HDR;
+    return a->base;
 }
 
 /* Host pointer for [dptr, dptr+n) if it lies inside one live allocation. */
@@ -144,12 +143,15 @@ static CUresult sim_module_unload(CUmodule mod)
 static CUresult sim_mem_alloc(CUcontext ctx, CUdeviceptr *dptr, size_t bytes)
 {
     struct sim_ctx *sc = (struct sim_ctx *)ctx->be_priv;
-    if (bytes > sim_total_mem() - sc->used)
+    const size_t overhead = sizeof(struct sim_alloc) + SIM_ALLOC_ALIGNMENT - 1;
+    if (bytes > sim_total_mem() - sc->used || bytes > SIZE_MAX - overhead)
         return KUDA_ERROR_OUT_OF_MEMORY;
-    struct sim_alloc *a = (struct sim_alloc *)malloc(bytes + SIM_ALLOC_HDR);
+    struct sim_alloc *a = (struct sim_alloc *)malloc(bytes + overhead);
     if (!a)
         return KUDA_ERROR_OUT_OF_MEMORY;
     a->size = bytes;
+    a->base = ((uintptr_t)(a + 1) + SIM_ALLOC_ALIGNMENT - 1) &
+              ~(uintptr_t)(SIM_ALLOC_ALIGNMENT - 1);
     a->next = sc->allocs;
     sc->allocs = a;
     sc->used += bytes;

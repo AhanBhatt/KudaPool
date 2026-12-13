@@ -1,6 +1,7 @@
 /* Shared synchronous dispatch for the host-master tensor path.
  * The build selects exactly one adapter. All device calls stay on its owner. */
 #include "device_backend.h"
+#include "device_memory.h"
 #include <string.h>
 
 static int initialized;
@@ -39,6 +40,10 @@ int torch_backend_close(void)
 {
     if (!initialized)
         return 0;
+    if (torch_arena_current()) {
+        torch_set_error("cannot close the backend while its device arena is open");
+        return -1;
+    }
     if (device_check_owner() != 0)
         return -1;
     int rc = device_close();
@@ -59,12 +64,17 @@ const char *torch_kuda_device_name(void)
 
 int torch_kuda_alloc(size_t bytes, torch_dptr *out)
 {
+    if (torch_arena_current()) {
+        *out = 0;
+        torch_set_error("direct allocation disabled while the device arena is open");
+        return -1;
+    }
     return device_alloc(bytes, out);
 }
 
 int torch_kuda_upload(const void *host, size_t bytes, torch_dptr *out)
 {
-    if (device_alloc(bytes, out) != 0)
+    if (torch_kuda_alloc(bytes, out) != 0)
         return -1;
     if (device_h2d(*out, host, bytes) != 0) {
         device_free(*out);

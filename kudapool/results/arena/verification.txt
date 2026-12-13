@@ -1,0 +1,71 @@
++ date -u
+Sun Dec 13 13:58:24 UTC 2026
++ git rev-parse HEAD
+615429f84df62e83c905141bf1b7e6f498c22704
++ cc --version
+cc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
++ nvcc --version
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2026 NVIDIA Corporation
+Built on Fri_Apr_24_07:22:02_PM_PDT_2026
+Cuda compilation tools, release 13.3, V13.3.33
+Build cuda_13.3.r13.3/compiler.37862127_0
++ nvidia-smi --query-gpu=name,compute_cap,driver_version --format=csv
+name, compute_cap, driver_version
+NVIDIA GeForce RTX 5070 Laptop GPU, 12.0, 610.74
++ bash kudapool/scripts/check-arena.sh
+Injected probe/allocation failures rolled back all owned state.
+/mnt/d/Projects/KudaPool/kuda/libs/kuda/ops/attention_decode_gqa.cu: In function ‘attention_decode_gqa2’:
+/mnt/d/Projects/KudaPool/kuda/libs/kuda/ops/attention_decode_gqa.cu:512:15: warning: ‘pm’ may be used uninitialized [-Wmaybe-uninitialized]
+  512 |         float M = pm[0];
+      |               ^
+/mnt/d/Projects/KudaPool/kuda/libs/kuda/ops/attention_decode_gqa.cu:475:15: note: ‘pm’ declared here
+  475 |         float pm[8], pl[8], pa[8][GQA_MAX_HD];
+      |               ^~
+/mnt/d/Projects/KudaPool/llm/libs/tok/src/tok.c: In function ‘tok_load’:
+/mnt/d/Projects/KudaPool/llm/libs/tok/src/tok.c:417:23: warning: argument 1 range [18446744071562067968, 18446744073709551615] exceeds maximum object size 9223372036854775807 [-Walloc-size-larger-than=]
+  417 |         b->specials = calloc((size_t)b->n_vocab, sizeof(int32_t));
+      |                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /mnt/d/Projects/KudaPool/llm/libs/tok/src/tok.c:25:
+/usr/include/stdlib.h:675:14: note: in a call to allocation function ‘calloc’ declared here
+  675 | extern void *calloc (size_t __nmemb, size_t __size)
+      |              ^~~~~~
+backend=sim device=EwokOS KUDA sim (CPU)
+{"arena_reserved_bytes":4294967296,"live_aligned_bytes":0,"free_bytes":4294967296,"driver_allocations":1,"device_free_before_bytes":8589934592,"device_free_after_bytes":4294967296,"device_total_bytes":8589934592,"released_probe_bytes":12}
+{"device_free_after_arena_close_bytes":8589934592}
+Arena reservation, reconciliation, copy, fragmentation, rollback and release passed.
+/mnt/d/Projects/KudaPool/llm/libs/tok/src/tok.c: In function ‘tok_load’:
+/mnt/d/Projects/KudaPool/llm/libs/tok/src/tok.c:417:23: warning: argument 1 range [18446744071562067968, 18446744073709551615] exceeds maximum object size 9223372036854775807 [-Walloc-size-larger-than=]
+  417 |         b->specials = calloc((size_t)b->n_vocab, sizeof(int32_t));
+      |                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /mnt/d/Projects/KudaPool/llm/libs/tok/src/tok.c:25:
+/usr/include/stdlib.h:675:14: note: in a call to allocation function ‘calloc’ declared here
+  675 | extern void *calloc (size_t __nmemb, size_t __size)
+      |              ^~~~~~
+backend=cuda-host device=NVIDIA GeForce RTX 5070 Laptop GPU
+{"arena_reserved_bytes":4294967296,"live_aligned_bytes":0,"free_bytes":4294967296,"driver_allocations":1,"device_free_before_bytes":7336886272,"device_free_after_bytes":3041918976,"device_total_bytes":8546484224,"released_probe_bytes":12}
+{"device_free_after_arena_close_bytes":7336886272}
+Arena reservation, reconciliation, copy, fragmentation, rollback and release passed.
++ compute-sanitizer --tool memcheck --leak-check full --error-exitcode 1 /home/bhatt/kudapool-build/cuda-host/arena_test cuda-host
+========= COMPUTE-SANITIZER
+backend=cuda-host device=NVIDIA GeForce RTX 5070 Laptop GPU
+{"arena_reserved_bytes":4294967296,"live_aligned_bytes":0,"free_bytes":4294967296,"driver_allocations":1,"device_free_before_bytes":7215251456,"device_free_after_bytes":2920284160,"device_total_bytes":8546484224,"released_probe_bytes":12}
+{"device_free_after_arena_close_bytes":7215251456}
+Arena reservation, reconciliation, copy, fragmentation, rollback and release passed.
+========= LEAK SUMMARY: 0 bytes leaked in 0 allocations
+========= ERROR SUMMARY: 0 errors
++ TORCH_TEST_BIN=/home/bhatt/kudapool-build/sim/torch_selftest.bin
++ bash PyTorch/scripts/run_host_selftest.sh
+/mnt/d/Projects/KudaPool/kuda/libs/kuda/ops/attention_decode_gqa.cu: In function ‘attention_decode_gqa2’:
+/mnt/d/Projects/KudaPool/kuda/libs/kuda/ops/attention_decode_gqa.cu:512:15: warning: ‘pm’ may be used uninitialized [-Wmaybe-uninitialized]
+  512 |         float M = pm[0];
+      |               ^
+/mnt/d/Projects/KudaPool/kuda/libs/kuda/ops/attention_decode_gqa.cu:475:15: note: ‘pm’ declared here
+  475 |         float pm[8], pl[8], pa[8][GQA_MAX_HD];
+      |               ^~
+kuda device: EwokOS KUDA sim (CPU)
+torch selftest: 83 passed, 0 failed

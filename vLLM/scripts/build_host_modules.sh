@@ -33,7 +33,8 @@ build_torch() {
         "$PT/module/torchmodule.c" "$PT/module/host_device.c" \
         "$PT/libs/torch/src/tensor.c" "$PT/libs/torch/src/cpu_ops.c" \
         "$PT/libs/torch/src/kuda_dev.c" "$PT/libs/torch/src/dispatch.c" \
-        "$PT/libs/torch/src/quant.c" "$@" -lm -o "$BUILD/_torch.so"
+        "$PT/libs/torch/src/quant.c" "$PT/libs/torch/src/device_memory.c" \
+        "$@" -lm -o "$BUILD/_torch.so"
 }
 
 build_modules() {

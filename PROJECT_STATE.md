@@ -1,6 +1,6 @@
 # KudaPool project state
 
-The requested first pass stops after milestones 0 and 1 of the December 12, 2026 build specification (SHA-256 `4ae55f4c15cd91fa9d36702abb607d8fd7544bb1c4bd241d9ee8cd7850269f11`). Work in the `kudapool` branch of [AhanBhatt/KudaPool](https://github.com/AhanBhatt/KudaPool). The Windows checkout is `D:\Projects\KudaPool`, available at `/mnt/d/Projects/KudaPool` in Ubuntu WSL2.
+The acceptance contract is the December 12, 2026 build specification (SHA-256 `4ae55f4c15cd91fa9d36702abb607d8fd7544bb1c4bd241d9ee8cd7850269f11`). Work in the `kudapool` branch of [AhanBhatt/KudaPool](https://github.com/AhanBhatt/KudaPool). The Windows checkout is `D:\Projects\KudaPool`, available at `/mnt/d/Projects/KudaPool` in Ubuntu WSL2.
 
 ## Milestone 0 · Verified December 13, 2026
 
@@ -17,8 +17,14 @@ The requested first pass stops after milestones 0 and 1 of the December 12, 2026
 - Both extensions passed the 23 Python torch and 59 tiny vLLM compatibility tests. All 83 C checks passed in KUDA SIM. Native probe memcheck and initcheck reported zero errors. These tests cover the original hybrid policy and the backend interface.
 - A fresh clone of [b12efd35](https://github.com/AhanBhatt/KudaPool/commit/b12efd35ae3f54310766b10052ad70b3df002cee) reproduced the [CUDA](kudapool/results/backend/cuda-host.json) and [SIM](kudapool/results/backend/sim.json) results with matching hashes. [Memcheck](kudapool/results/backend/memcheck.txt) reported zero leaked bytes. See the [command transcript](kudapool/results/backend/verification.txt) and [reproduction steps](README.md#verify-the-native-backend). New evidence under `kudapool/results/backend` refers to that executable source commit.
 
-## Next action after this pause
+## Milestone 2 · Verified December 13, 2026
 
-Stop here as requested. When work resumes, begin milestone 2 in `PyTorch/libs/torch/src/device_memory.c` and its header. Use the verified owner-thread backend to warm up and release a probe, check for 4,096 MiB plus 512 MiB free, then reserve one fixed arena. Test 256-byte alignment, splitting, coalescing, categories and failure rollback. Keep `cuMemGetInfo` device snapshots separate from the runtime ledger.
+- The [device arena](PyTorch/libs/torch/src/device_memory.c) reserves one driver allocation with a post-warmup headroom check, first-fit splitting, 256-byte alignment and coalescing. It validates allocation IDs and copy ranges before use. The ledger accounts for payload categories, padding, rejected allocations, copy bytes and calls, and logical KV usage. D2D traffic belongs to the destination category.
+- CUDA and KUDA SIM each reserved and released the default 4,096 MiB arena. Both passed alignment, fragmentation, reconciliation, copy and release tests. CUDA's whole-device free memory was 7,336,886,272 bytes after warmup, fell by 4,294,967,296 bytes on reservation and returned to the initial value after release in this run. The [arena transcript](kudapool/results/arena/verification.txt) records both sets of measurements and the commands.
+- Deterministic failure tests covered both driver allocations during open, both host metadata allocations, a failed warmup launch and a failed allocation split. Compute Sanitizer memcheck reported zero errors and zero leaked bytes on the native arena suite. All 83 original PyTorch C checks passed on the updated simulator.
 
-No arena, shared-storage residency, paged GPU KV, Qwen inference, serving changes, QEMU validation, comparative profile, report, demo or v1 release is claimed at this checkpoint.
+## Next action
+
+Implement shared-storage coherence and lifetime, including host materialization, alias mutation, contiguous and strided device copies, and an audit of every host pointer access. Use the arena for all resident allocations. Then wire resident operators and test tiny prefill and decode against the independent oracle.
+
+Shared-storage residency, paged GPU KV, Qwen inference, serving changes, QEMU validation, comparative profiling, report, demo and the v1 release remain pending.
