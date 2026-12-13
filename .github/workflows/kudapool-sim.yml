@@ -1,0 +1,28 @@
+name: KudaPool simulator checks
+
+on:
+  push:
+    branches: [kudapool]
+  pull_request:
+    branches: [kudapool]
+
+permissions:
+  contents: read
+
+jobs:
+  sim:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential binutils python3.12-dev python3.12-venv
+      - name: Build and check the simulator
+        run: |
+          export KUDAPOOL_BUILD="$RUNNER_TEMP/kudapool"
+          bash kudapool/scripts/check-arena.sh sim
+          python3.12 -m kudapool check --backend sim --suite backend
+          python3.12 -m kudapool check --backend sim --suite tiny
+          python3.12 -m unittest -v kudapool.tests.test_assets
