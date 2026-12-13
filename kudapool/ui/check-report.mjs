@@ -59,20 +59,24 @@ try {
   await page.setViewportSize({width: 390, height: 900});
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await page.selectOption("#budget", "");
-  if (await page.locator("#run option[value=natural-s7-resident]").count()) {
-    await page.selectOption("#run", "natural-s7-resident");
-    const natural = await page.evaluate(() => {
-      const eager = data.runs.find(item => item.summary.run_id === "natural-s7-eager");
-      return {
-        completed: run.summary.completed,
-        offered: run.summary.offered,
-        validPair: run.summary.valid_main_comparison && eager?.summary.valid_main_comparison,
-      };
-    });
-    const displayed = await page.locator("#comparison").textContent();
-    const completed = `${natural.completed} / ${natural.offered}`;
-    assert.ok(displayed.includes(completed));
-    if (natural.validPair) assert.match(displayed, /TTFT p95/);
+  const naturalPairs = await page.evaluate(() => {
+    const summaries = new Map(data.runs.map(row => [row.summary.run_id, row.summary]));
+    return [...summaries.values()].filter(resident => /^natural-s\d+-resident$/.test(resident.run_id))
+      .map(resident => [summaries.get(resident.run_id.replace(/-resident$/, "-eager")), resident])
+      .filter(([eager]) => eager);
+  });
+  const comparison = page.locator("#comparison");
+  for (const modes of naturalPairs) {
+    await page.selectOption("#run", modes[1].run_id);
+    const cells = label => comparison.getByRole("row").filter({
+      has: page.getByRole("cell", {name: label, exact: true}),
+    }).getByRole("cell").allTextContents();
+    assert.deepEqual(await cells("Completed"), ["Completed", ...modes.map(s => `${s.completed} / ${s.offered}`)]);
+    if (modes.every(s => s.valid_main_comparison)) {
+      assert.deepEqual(await cells("TTFT p95"), ["TTFT p95", ...modes.map(s => `${(s.ttft_p95_ns / 1e6).toFixed(1)} ms`)]);
+    } else {
+      assert.match(await comparison.textContent(), /Overload result/);
+    }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   }
   assert.deepEqual(errors, []);
