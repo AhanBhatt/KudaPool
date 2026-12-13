@@ -37,6 +37,63 @@ static float rdflt(const uint8_t *p)
 #define PTR(b, off, T) ((T)(uintptr_t)rd64((b) + (off)))
 #define INT(b, off)    ((int)rd32((b) + (off)))
 
+static void inv_resident_gather(const void *packed)
+{
+    const uint8_t *b = packed;
+    resident_gather(PTR(b, 0, const float *), PTR(b, 8, const int *),
+                    PTR(b, 16, float *), INT(b, 24), INT(b, 28));
+}
+
+static void inv_resident_linear(const void *packed)
+{
+    const uint8_t *b = packed;
+    resident_linear(PTR(b, 0, const float *), PTR(b, 8, const float *),
+                    PTR(b, 16, const float *), PTR(b, 24, float *),
+                    INT(b, 32), INT(b, 36), INT(b, 40));
+}
+
+static void inv_resident_rms(const void *packed)
+{
+    const uint8_t *b = packed;
+    resident_rms(PTR(b, 0, const float *), PTR(b, 8, const float *),
+                 PTR(b, 16, float *), INT(b, 24), rdflt(b + 28));
+}
+
+static void inv_resident_rope(const void *packed)
+{
+    const uint8_t *b = packed;
+    resident_rope(PTR(b, 0, float *), PTR(b, 8, const float *), PTR(b, 16, const float *),
+                  PTR(b, 24, const int *), INT(b, 32), INT(b, 36), INT(b, 40), INT(b, 44));
+}
+
+static void inv_resident_append(const void *packed)
+{
+    const uint8_t *b = packed;
+    resident_append(PTR(b, 0, float *), PTR(b, 8, float *), PTR(b, 16, const float *),
+                    PTR(b, 24, const float *), PTR(b, 32, const int *), INT(b, 40), INT(b, 44));
+}
+
+static void inv_resident_attention(const void *packed)
+{
+    const uint8_t *b = packed;
+    resident_attention(PTR(b, 0, const float *), PTR(b, 8, const float *),
+                       PTR(b, 16, const float *), PTR(b, 24, const int *),
+                       PTR(b, 32, const int *), PTR(b, 40, const int *), PTR(b, 48, float *),
+                       INT(b, 56), INT(b, 60), INT(b, 64), INT(b, 68), INT(b, 72), rdflt(b + 76));
+}
+
+static void inv_resident_swiglu(const void *packed)
+{
+    const uint8_t *b = packed;
+    resident_swiglu(PTR(b, 0, float *), PTR(b, 8, const float *), INT(b, 16));
+}
+
+static void inv_resident_greedy(const void *packed)
+{
+    const uint8_t *b = packed;
+    resident_greedy(PTR(b, 0, const float *), PTR(b, 8, int *), INT(b, 16));
+}
+
 /* vec_add(a@0, b@8, c@16, n@24) */
 static void inv_vec_add(const void *packed)
 {
@@ -630,6 +687,14 @@ IQ7_INV(iq3xxs_gemv, iq3xxs_gemv)
 
 static const struct kuda_sim_kernel sim_kernels[] = {
     { "vec_add",   4, { 8, 8, 8, 4 },          inv_vec_add, 0 },
+    { "resident_gather", 5, {8, 8, 8, 4, 4}, inv_resident_gather, 0 },
+    { "resident_linear", 7, {8, 8, 8, 8, 4, 4, 4}, inv_resident_linear, 0 },
+    { "resident_rms", 5, {8, 8, 8, 4, 4}, inv_resident_rms, 0 },
+    { "resident_rope", 8, {8, 8, 8, 8, 4, 4, 4, 4}, inv_resident_rope, 0 },
+    { "resident_append", 7, {8, 8, 8, 8, 8, 4, 4}, inv_resident_append, 0 },
+    { "resident_attention", 13, {8, 8, 8, 8, 8, 8, 8, 4, 4, 4, 4, 4, 4}, inv_resident_attention, 0 },
+    { "resident_swiglu", 3, {8, 8, 4}, inv_resident_swiglu, 0 },
+    { "resident_greedy", 3, {8, 8, 4}, inv_resident_greedy, 0 },
     { "gemm",      7, { 8, 8, 8, 8, 4, 4, 4 }, inv_gemm, 0 },
     { "layernorm", 7, { 8, 8, 8, 8, 4, 4, 4 }, inv_layernorm, 0 },
     { "softmax",   4, { 8, 8, 4, 4 },          inv_softmax, 0 },

@@ -9,6 +9,20 @@
 #include <stdint.h>
 
 void vec_add(const float *a, const float *b, float *c, int n);
+void resident_gather(const float *source, const int *ids, float *out, int rows, int width);
+void resident_linear(const float *x, const float *w, const float *bias, float *out,
+                     int rows, int outputs, int inputs);
+void resident_rms(const float *x, const float *weight, float *out, int width, float eps);
+void resident_rope(float *x, const float *cosine, const float *sine,
+                   const int *positions, int rows, int heads, int width, int interleaved);
+void resident_append(float *keys, float *values, const float *new_keys,
+                     const float *new_values, const int *slots, int rows, int width);
+void resident_attention(const float *q, const float *keys, const float *values,
+                        const int *positions, const int *row_requests, const int *pages,
+                        float *out, int heads, int kv_heads, int width, int page_size,
+                        int max_pages, float scale);
+void resident_swiglu(float *gate, const float *up, int count);
+void resident_greedy(const float *logits, int *tokens, int width);
 void gemm(const float *A, const float *B, const float *bias, float *C,
           int M, int N, int K);
 void layernorm(const float *x, const float *gamma, const float *beta, float *y,

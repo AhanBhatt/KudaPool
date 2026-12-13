@@ -1,0 +1,3 @@
+========= COMPUTE-SANITIZER
+cuda-host: 2336 independently checked FP32 outputs and greedy tie-breaking passed
+========= ERROR SUMMARY: 0 errors

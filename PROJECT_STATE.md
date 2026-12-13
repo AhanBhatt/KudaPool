@@ -35,10 +35,14 @@ The locked tooling environment prepared 128 development and 512 reporting prompt
 
 The CPU FP32 oracle verified the tied input/output embeddings and 1,976,131,072 unique parameter bytes. It recorded 512 finite logit vectors from the fixed 32 prompts. An independent binary read verified each greedy token, margin, vector offset and the file hash. The local replay files are in `~/kudapool-data/reference`. [Reference verification](kudapool/results/reference/verification.json)
 
+## Milestone 4 · Kernel ABI verified December 13, 2026
+
+The CUDA/SIM module includes FP32 embedding gather, canonical-weight projection, RMSNorm, both RoPE styles, KV scatter, causal grouped-query paged attention, SwiGLU and deterministic greedy selection. The tests independently checked 2,336 FP32 outputs per backend, including page crossings and a query at position 2,047. Native memcheck, initcheck, racecheck and synccheck passed. [Operator verification](kudapool/results/operators/verification.txt)
+
 ## Next action
 
 The Qwen memory planner verified 290 unique FP32 parameter allocations and a 2,731,105,792-byte planned reservation, including aligned weights and the specified KV, workspace and metadata capacities. The 2,048 MiB plan rejected the model. The 3,072 and 4,096 MiB plans fitted the static layout. The 12, 48 and 192 MiB KV options compute 32, 128 and 512 full pages. Use the reported workspace and metadata ranges in the resident graph and validate them against live allocations. [Plan output](kudapool/results/plan)
 
-Implement the private FP32 resident operators with shared CUDA/SIM ABI, shape and stride validation, and logical read/write ranges. Wire the real model and tiny fixture to those operators. Verify tiny prefill and decode against the independent oracle, then run the saved real-model reference suite on native CUDA.
+Complete the validated Python runner for the private operator ABI, with per-operation logical read/write ranges. Wire the real model and tiny fixture to those operators. Verify tiny prefill and decode against the independent oracle, then run the saved real-model reference suite on native CUDA.
 
 Paged GPU KV, GPU Qwen inference, serving integration, QEMU validation, comparative profiling, report, demo and the v1 release remain pending.
