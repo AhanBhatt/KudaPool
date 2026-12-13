@@ -57,6 +57,24 @@ copies in eager mode. Resident mode used 9,872 bytes of metadata H2D and 64
 bytes of output IDs D2H. Neither mode made driver allocations in the measured
 generation range. [Nsight reconciliation](kudapool/results/profiler/nsight_summary.json)
 
+## Natural prompts at fixed offered load
+
+Each mode replayed 512 Dolly prompts for each of three seeds at the same
+offered rate of 0.3264 requests/s. Time to first token includes engine
+queueing from scheduled arrival and excludes tokenization. Both modes
+completed every request with no rejections or timeouts. All 1,536 paired
+token sequences matched.
+
+| Seed | Eager p95 TTFT (s) | Resident p95 TTFT (s) | Eager tokens/s | Resident tokens/s |
+| ---: | ---: | ---: | ---: | ---: |
+| 7 | 13.557 | 0.208 | 11.041 | 11.117 |
+| 17 | 10.998 | 0.218 | 10.655 | 10.771 |
+| 27 | 5.837 | 0.212 | 9.871 | 9.911 |
+
+The median of the three run-level p95 values fell from 10.998 s to 0.212 s.
+Throughput includes time spent waiting for scheduled arrivals. The resident
+runs recorded zero transfers of weights, KV, or workspace during generation.
+
 ## Verify the device-memory arena
 
 ```bash
