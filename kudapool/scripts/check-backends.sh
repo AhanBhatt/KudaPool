@@ -46,6 +46,8 @@ for backend in sim cuda-host; do
     grep -q '^Ran 23 tests in ' "$out/$backend-compatibility.txt"
     grep -q '^Ran 59 tests in ' "$out/$backend-compatibility.txt"
     [[ $(grep -cx 'OK' "$out/$backend-compatibility.txt") == 2 ]]
+    PYTHONPATH="$dir:$PWD/PyTorch:$PWD/vLLM" \
+        "$PYTHON" -m unittest -v kudapool.tests.test_tensor_bounds
 done
 TORCH_TEST_BIN="$run/torch_selftest.bin" bash PyTorch/scripts/run_host_selftest.sh
 "$PYTHON" -m unittest -v kudapool.tests.test_backend.BackendGate

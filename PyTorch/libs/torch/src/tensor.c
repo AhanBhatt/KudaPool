@@ -118,30 +118,63 @@ static void contiguous_strides(int ndim, const int64_t *shape, int64_t *strides)
     }
 }
 
-static int check_shape(int ndim, const int64_t *shape)
+static int check_shape(int ndim, const int64_t *shape, int64_t *numel)
 {
     if (ndim < 0 || ndim > TORCH_MAX_DIMS) {
         torch_set_error("ndim %d out of range 0..%d", ndim, TORCH_MAX_DIMS);
         return -1;
     }
+    int64_t product = 1;
+    int empty = 0;
     for (int i = 0; i < ndim; i++) {
         if (shape[i] < 0) {
             torch_set_error("negative size in dim %d", i);
             return -1;
         }
+        if (shape[i] == 0) {
+            empty = 1;
+        } else {
+            /* Every nonzero partial product must fit, including strides
+             * of an empty tensor whose zero-length dimension comes first. */
+            if (product > INT64_MAX / shape[i]) {
+                torch_set_error("shape product exceeds int64");
+                return -1;
+            }
+            product *= shape[i];
+        }
     }
+    *numel = empty ? 0 : product;
+    return 0;
+}
+
+static int tensor_bytes(torch_dtype dt, int64_t n, size_t *bytes)
+{
+    uint64_t units = (uint64_t)n;
+    size_t unit_bytes = torch_dtype_size(dt);
+    if (torch_dtype_is_quant(dt)) {
+        if (n % 256) {
+            torch_set_error("quantized storage requires a whole number of blocks");
+            return -1;
+        }
+        units /= 256;
+        unit_bytes = torch_quant_nbytes(dt, 256);
+    }
+    if (units > SIZE_MAX / unit_bytes) {
+        torch_set_error("tensor byte count exceeds size_t");
+        return -1;
+    }
+    *bytes = (size_t)units * unit_bytes;
     return 0;
 }
 
 torch_tensor *torch_tensor_new(torch_dtype dt, torch_device dev,
                                int ndim, const int64_t *shape)
 {
-    if (check_shape(ndim, shape) != 0)
+    int64_t n;
+    size_t bytes;
+    if (check_shape(ndim, shape, &n) || tensor_bytes(dt, n, &bytes))
         return NULL;
-    int64_t n = 1;
-    for (int i = 0; i < ndim; i++)
-        n *= shape[i];
-    torch_storage *s = storage_alloc((size_t)n * torch_dtype_size(dt));
+    torch_storage *s = storage_alloc(bytes);
     if (!s)
         return NULL;
     torch_tensor *t = calloc(1, sizeof(*t));
@@ -165,8 +198,40 @@ torch_tensor *torch_tensor_view(torch_dtype dt, torch_device dev,
                                 const int64_t *strides, int64_t offset,
                                 torch_storage *storage)
 {
-    if (check_shape(ndim, shape) != 0)
+    int64_t n;
+    size_t bytes;
+    if (check_shape(ndim, shape, &n) || tensor_bytes(dt, n, &bytes))
         return NULL;
+    if (offset < 0 || bytes > storage->nbytes) {
+        torch_set_error("view is outside its storage");
+        return NULL;
+    }
+    if (torch_dtype_is_quant(dt)) {
+        int64_t expected[TORCH_MAX_DIMS];
+        contiguous_strides(ndim, shape, expected);
+        if (offset || memcmp(expected, strides, (size_t)ndim * sizeof(strides[0]))) {
+            torch_set_error("quantized weights require an unoffset contiguous view");
+            return NULL;
+        }
+    } else {
+        size_t elements = storage->nbytes / torch_dtype_size(dt);
+        if (!n && (uint64_t)offset > elements)
+            offset = (int64_t)elements; /* no elements are accessed by empty views */
+        uint64_t last = offset;
+        for (int d = 0; d < ndim; ++d) {
+            if (strides[d] < 0 ||
+                (n && strides[d] && (uint64_t)(shape[d] - 1) > (INT64_MAX - last) / strides[d])) {
+                torch_set_error("view stride is negative or overflows the offset");
+                return NULL;
+            }
+            if (n)
+                last += (uint64_t)(shape[d] - 1) * strides[d];
+        }
+        if (n && last >= elements) {
+            torch_set_error("view is outside its storage");
+            return NULL;
+        }
+    }
     torch_tensor *t = calloc(1, sizeof(*t));
     if (!t) {
         torch_set_error("out of memory (view)");
@@ -342,13 +407,10 @@ torch_tensor *torch_from_blob(torch_dtype dt, torch_device dev, int ndim,
                               const int64_t *shape, void *data, size_t nbytes,
                               void (*release)(void *), void *owner)
 {
-    if (check_shape(ndim, shape) != 0)
+    int64_t n;
+    size_t need;
+    if (check_shape(ndim, shape, &n) || tensor_bytes(dt, n, &need))
         return NULL;
-    int64_t n = 1;
-    for (int i = 0; i < ndim; i++)
-        n *= shape[i];
-    size_t need = torch_dtype_is_quant(dt) ? torch_quant_nbytes(dt, n)
-                                           : (size_t)n * torch_dtype_size(dt);
     if (need > nbytes) {
         torch_set_error("from_blob: buffer too small");
         return NULL;
@@ -393,13 +455,15 @@ torch_tensor *torch_reshape(const torch_tensor *t, int ndim,
                 return NULL;
             }
             unknown = i;
-        } else {
-            n *= shape[i];
         }
     }
     int64_t total = torch_tensor_numel(t);
     int64_t fixed[TORCH_MAX_DIMS];
     memcpy(fixed, shape, (size_t)ndim * sizeof(int64_t));
+    if (unknown >= 0)
+        fixed[unknown] = 1;
+    if (check_shape(ndim, fixed, &n))
+        return NULL;
     if (unknown >= 0) {
         if (n == 0 || total % n != 0) {
             torch_set_error("reshape: cannot infer dim");
@@ -413,7 +477,7 @@ torch_tensor *torch_reshape(const torch_tensor *t, int ndim,
                         (long long)n, (long long)total);
         return NULL;
     }
-    if (check_shape(ndim, fixed) != 0)
+    if (check_shape(ndim, fixed, &n))
         return NULL;
     if (torch_tensor_is_contiguous(t)) {
         int64_t strides[TORCH_MAX_DIMS];
@@ -493,8 +557,11 @@ torch_tensor *torch_select(const torch_tensor *t, int dim, int64_t index)
         strides[nd] = t->strides[i];
         nd++;
     }
+    int64_t offset = t->offset;
+    if (torch_tensor_numel(t))
+        offset += index * t->strides[dim];
     return torch_tensor_view(t->dtype, t->device, nd, shape, strides,
-                             t->offset + index * t->strides[dim], t->storage);
+                             offset, t->storage);
 }
 
 torch_tensor *torch_slice(const torch_tensor *t, int dim, int64_t start,
@@ -512,6 +579,8 @@ torch_tensor *torch_slice(const torch_tensor *t, int dim, int64_t start,
         end += n;
     if (start < 0)
         start = 0;
+    if (start > n)
+        start = n;
     if (end > n)
         end = n;
     if (end < start)
@@ -519,8 +588,17 @@ torch_tensor *torch_slice(const torch_tensor *t, int dim, int64_t start,
     int64_t shape[TORCH_MAX_DIMS], strides[TORCH_MAX_DIMS];
     memcpy(shape, t->shape, (size_t)t->ndim * sizeof(int64_t));
     memcpy(strides, t->strides, (size_t)t->ndim * sizeof(int64_t));
-    shape[dim] = (end - start + step - 1) / step;
-    strides[dim] = t->strides[dim] * step;
+    int64_t length = end - start;
+    shape[dim] = length ? 1 + (length - 1) / step : 0;
+    if (shape[dim] > 1) {
+        if (t->strides[dim] > INT64_MAX / step) {
+            torch_set_error("slice stride exceeds int64");
+            return NULL;
+        }
+        strides[dim] = t->strides[dim] * step;
+    }
+    if (!shape[dim] || !torch_tensor_numel(t))
+        start = 0; /* The offset of an empty slice is immaterial. */
     return torch_tensor_view(t->dtype, t->device, t->ndim, shape, strides,
                              t->offset + start * t->strides[dim], t->storage);
 }
@@ -585,6 +663,10 @@ torch_tensor *torch_cat(torch_tensor *const *ts, int n, int dim)
                     torch_set_error("cat: shape mismatch outside dim %d", dim);
                     return NULL;
                 }
+            }
+            if (shape[dim] > INT64_MAX - ts[i]->shape[dim]) {
+                torch_set_error("cat size exceeds int64");
+                return NULL;
             }
             shape[dim] += ts[i]->shape[dim];
         }
