@@ -114,7 +114,9 @@ Encode the recording with `ffmpeg -i input.webm -c:v libx264 -pix_fmt yuv420p -m
 With the complete captures, native verification outputs and MP4 available,
 `bash kudapool/scripts/package-release.sh BENCHMARK PROFILES CHECKS DEMO_MP4 OUTPUT`
 validates the inputs and writes the release HTML, machine summary, compressed
-evidence, video and SHA-256 manifest.
+evidence, video and SHA-256 manifest. The packager checks that the runtime
+source matches the measured revision, that native evidence identifies the
+RTX 5070 CUDA backend, and that `ffprobe` reports a 60–90 second video.
 
 ## Review the upstream changes
 
