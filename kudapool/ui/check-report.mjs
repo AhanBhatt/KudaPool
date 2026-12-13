@@ -58,6 +58,23 @@ try {
   if (screenshot) await page.screenshot({path: screenshot, fullPage: true});
   await page.setViewportSize({width: 390, height: 900});
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await page.selectOption("#budget", "");
+  if (await page.locator("#run option[value=natural-s7-resident]").count()) {
+    await page.selectOption("#run", "natural-s7-resident");
+    const natural = await page.evaluate(() => {
+      const eager = data.runs.find(item => item.summary.run_id === "natural-s7-eager");
+      return {
+        completed: run.summary.completed,
+        offered: run.summary.offered,
+        validPair: run.summary.valid_main_comparison && eager?.summary.valid_main_comparison,
+      };
+    });
+    const displayed = await page.locator("#comparison").textContent();
+    const completed = `${natural.completed} / ${natural.offered}`;
+    assert.ok(displayed.includes(completed));
+    if (natural.validPair) assert.match(displayed, /TTFT p95/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  }
   assert.deepEqual(errors, []);
   console.log("Recorded report rendered on Chrome and passed keyboard, budget and narrow-screen checks.");
 } finally {
