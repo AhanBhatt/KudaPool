@@ -137,6 +137,19 @@ files produced identical bytes. The [verification summary](kudapool/results/work
 records their hashes and distributions. The JSONL uses instructions and
 contexts from Databricks Dolly 15k under CC BY-SA 3.0.
 
+To generate the CPU FP32 reference with the pinned Transformers model, run
+this command from the repository root after setup and workload preparation.
+
+```bash
+env -u PYTHONPATH -u PYTHONHOME HF_HUB_OFFLINE=1 \
+    "$HOME/kudapool-build/venvs/reference/bin/python" -m kudapool reference
+```
+
+The reference writes full FP32 logits and the forced continuation IDs to
+`~/kudapool-data/reference`. It uses development records 64 through 95,
+keeps the first 128 IDs of longer prompts and records 16 vectors per prompt
+before successive greedy picks. [Verified CPU reference](kudapool/results/reference/verification.json)
+
 ## Upstream project overview
 
 ### evokes.apps

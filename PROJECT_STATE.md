@@ -8,7 +8,7 @@ The acceptance contract is the December 12, 2026 build specification (SHA-256 `4
 - [Original host test evidence](kudapool/BASELINE.md) comes from a fresh archive of the pin. Three strict C99 builds failed on missing POSIX clock declarations. Through the upstream `CC` override, `-D_POSIX_C_SOURCE=200809L` enabled 83 C checks, 23 Python tests, 59 vLLM tests and 13 protocol checks, all passing. All 26 fixture payload hashes matched. Two compiler warnings and a disconnect traceback remain in the logs.
 - [Asset lock](assets.lock.json) covers nine Qwen files and the Dolly JSONL. The checkpoint SHA-256 is `fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe`. Dolly matched `2df9083338b4abd6bceb5635764dab5d833b393b55759dffb0959b6fcbf794ec`. Offline rehashing and all five asset verification tests passed. No weights or prompt text are redistributed.
 - Keep assets under `~/kudapool-data` and builds and isolated environments under `~/kudapool-build`. [Reproduction commands](README.md#reproduce-the-baseline) run from the checkout root. Baseline results are CPU and KUDA simulator evidence only.
-- The runtime, asset and reference environments are separate. The reference setup reproduced all 40 locked packages in a second environment. It loaded official PyTorch 2.15.0+cpu and Transformers 5.27.1 even with the custom package on the parent Python path. No official reference inference has run.
+- The runtime, asset and reference environments are separate. The reference setup reproduced all 40 locked packages in a second environment. It loaded official PyTorch 2.15.0+cpu and Transformers 5.27.1 even with the custom package on the parent Python path.
 
 ## Milestone 1 · Verified December 13, 2026
 
@@ -28,6 +28,8 @@ The acceptance contract is the December 12, 2026 build specification (SHA-256 `4
 The tensor shape and view constructors now check dimension products, byte counts, storage bounds and positive slice arithmetic. Both host builds passed the five new regression cases and reran the existing compatibility, lifecycle and backend smoke suites.
 
 The locked tooling environment prepared 128 development and 512 reporting prompts with the pinned Qwen tokenizer. Two runs produced byte-identical manifests and token arrays, and the verification checked disjointness, ordering, partition, token range and hashes. The local files are in `~/kudapool-data/workloads`. [Workload verification](kudapool/results/workload/verification.json)
+
+The CPU FP32 Oracle verified the tied input/output embeddings and 1,976,131,072 unique parameter bytes. It recorded 512 finite logit vectors from the fixed 32 prompts. An independent binary read verified each greedy token, margin, vector offset and the file hash. The local replay files are in `~/kudapool-data/reference`. [Reference verification](kudapool/results/reference/verification.json)
 
 Implement shared-storage coherence and lifetime, including host materialization, alias mutation, contiguous and strided device copies, and an audit of every host pointer access. Use the arena for all resident allocations. Then wire resident operators and test tiny prefill and decode against the independent oracle.
 
