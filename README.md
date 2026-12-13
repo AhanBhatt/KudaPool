@@ -7,10 +7,10 @@ history of [EwokOS projects](https://github.com/MisaZhu/ewokos.projects/tree/aa3
 
 The project covers [the original tests and inherited failures](kudapool/BASELINE.md),
 asset verification, a native CUDA backend, a fixed device-memory arena and
-shared tensor storage. Qwen2.5-0.5B-Instruct runs through the resident
-decoder on the RTX 5070. Comparative benchmarks and the release remain
-in progress.
-See [PROJECT_STATE.md](PROJECT_STATE.md) for the current checkpoint.
+shared tensor storage. Qwen2.5-0.5B-Instruct runs through the resident decoder
+on the RTX 5070. The [benchmark results](kudapool/results/BENCHMARK.md) cover
+the shape sweep, the three natural-prompt comparisons and all six KV pressure runs.
+See the [reproduction guide](kudapool/RELEASE.md) for commands and evidence layout.
 
 ## Supported scope
 
@@ -91,6 +91,12 @@ reservation and after release. [Arena verification](kudapool/results/arena/verif
 The backend test script also exercises alias lifetimes, exact copy and
 transfer counts, mutable Python buffer ownership, strided device copies and
 10,000 allocation and release cycles on each backend. [Storage verification](kudapool/results/storage/verification.txt)
+
+The 12 MiB KV pool forced 16 preemptions and 4,096 recomputed tokens in each
+pressure run. The 48 and 192 MiB runs recorded no preemptions. In all three
+cancellation runs, eight requests cancelled after eight emitted tokens.
+Completed continuations and cancelled prefixes matched the uninterrupted
+192 MiB reference exactly. [Pressure results](kudapool/results/BENCHMARK.md#kv-capacity-pressure)
 
 ## Verify the native backend
 
