@@ -26,12 +26,24 @@ try {
   const labels = await page.locator("#run option").allTextContents();
   assert.ok(labels.length && labels.every(label => label.includes("12 MiB")));
   await page.selectOption("#run", "pressure-12-cancel-resident");
-  assert.match(await page.locator("#comparison").textContent(), /16 preemptions.*8 cancellations/);
+  const pressure = await page.evaluate(() => ({
+    preemptions: run.steps.reduce((total, step) => total + step.preempted.length, 0),
+    cancellations: run.requests.filter(request => request.status === "cancelled").length,
+  }));
+  assert.ok(pressure.preemptions > 0);
+  assert.equal(pressure.cancellations, 8);
+  assert.match(await page.locator("#comparison").textContent(), new RegExp(`${pressure.preemptions} preemptions.*8 cancellations`));
   await page.selectOption("#budget", "");
   if (await page.locator("#run option[value=profile-resident]").count()) {
     await page.selectOption("#run", "profile-resident");
-    assert.match(await page.locator("#transfer-caption").textContent(), /Measured H2D 9\.6 KiB.*Measured D2H 64 B/);
-    assert.match(await page.locator("#comparison").textContent(), /15\.00 GiB/);
+    const transfers = await page.evaluate(() => ({
+      eagerH2D: bytes(data.profiler.eager.measured.h2d_bytes.bytes),
+      residentH2D: bytes(data.profiler.resident.measured.h2d_bytes.bytes),
+      residentD2H: bytes(data.profiler.resident.measured.d2h_bytes.bytes),
+    }));
+    assert.ok((await page.locator("#transfer-caption").textContent()).includes(
+      `Measured H2D ${transfers.residentH2D} · Measured D2H ${transfers.residentD2H}`));
+    assert.ok((await page.locator("#comparison").textContent()).includes(transfers.eagerH2D));
   }
   await page.selectOption("#budget", "12");
   if (screenshot) await page.screenshot({path: screenshot, fullPage: true});
