@@ -102,7 +102,7 @@ probe = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 if not probe["streams"] or not 60 <= float(probe["format"]["duration"]) <= 90:
     raise SystemExit("The release video must contain a video stream and be 60 to 90 seconds long")
 PY
-"$python" -m kudapool.report --results "$raw/benchmark" --profile-results "$raw/profiles" \
+"$python" -m kudapool report --results "$raw/benchmark" --profile-results "$raw/profiles" \
     --output "$output/kudapool-report.html"
 mv -- "$output/summary.json" "$output/kudapool-summary.json"
 git archive HEAD LICENSE assets.lock.json kudapool/results | tar -xf - -C "$raw"
