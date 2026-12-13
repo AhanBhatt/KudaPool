@@ -44,6 +44,8 @@ int torch_arena_alloc(torch_arena *arena, size_t bytes, torch_mem_category categ
                       torch_allocation *out);
 int torch_arena_free(torch_arena *arena, torch_allocation id);
 int torch_arena_snapshot(torch_arena *arena, torch_arena_stats *out);
+int torch_arena_offset(torch_arena *arena, torch_allocation id,
+                       size_t *offset, size_t *payload, size_t *aligned, int *category);
 int torch_arena_set_kv_used(torch_arena *arena, size_t bytes);
 /* Validated pointer for synchronous kernel arguments. Only payload is usable. */
 int torch_arena_pointer(torch_arena *arena, torch_allocation id, size_t offset,

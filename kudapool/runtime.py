@@ -59,9 +59,11 @@ def load_engine(data_root, settings, mode="resident", tokenizer=True, verified=N
         from vllm.engine.llm_engine import LLMEngine
         from vllm.model_executor.loader import load_model
         from vllm.model_executor.resident import ResidentModel
+        from vllm.model_executor.device_ranges import device_range
 
-        cfg, weights = load_model(model_path)
-        model = ResidentModel(cfg, weights, settings, plan, mode)
+        with device_range("model load"):
+            cfg, weights = load_model(model_path)
+            model = ResidentModel(cfg, weights, settings, plan, mode)
         tok = QwenTokenizer(model_path) if tokenizer else OutputTokenizer(model_path)
         model.eos_ids = tok.eos_ids
         engine = LLMEngine(
@@ -72,6 +74,10 @@ def load_engine(data_root, settings, mode="resident", tokenizer=True, verified=N
                             max_num_batched_tokens=settings["prefill_tokens_per_step"],
                             max_queued_requests=settings["max_queued_requests"]),
         )
+        arena_map = model.allocation_map()
+        if (sum(row["aligned_bytes"] for row in arena_map) != model.load_stats["live_aligned_bytes"] or
+                len(arena_map) != model.load_stats["suballocation_count"]):
+            raise RuntimeError("arena allocation map does not reconcile with the runtime ledger")
     except BaseException:
         try:
             if model:
@@ -89,7 +95,7 @@ def load_engine(data_root, settings, mode="resident", tokenizer=True, verified=N
     return engine, close, {
         "backend": identity, "cold_load_ns": perf_counter_ns() - start,
         "startup": model.startup, "load_stats": model.load_stats,
-        "plan": plan, "mode": mode,
+        "arena_map": arena_map, "plan": plan, "mode": mode,
     }
 
 

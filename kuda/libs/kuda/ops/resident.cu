@@ -6,6 +6,10 @@
 #include <math.h>
 #include <stddef.h>
 #include <stdint.h>
+#if defined(KUDA_SIM) && defined(__ewokos__)
+/* EwokOS exports fmaf from openlibm but omits it from its math header. */
+float fmaf(float, float, float);
+#endif
 
 #ifdef __cplusplus
 extern "C" {

@@ -54,9 +54,10 @@ build_modules() {
     cuda-host)
         mkdir -p "$BUILD" || return 1
         CUDA_HOME=${CUDA_HOME:-/usr/local/cuda}
-        "${NVCC:-$CUDA_HOME/bin/nvcc}" -O2 -arch=sm_120 -cubin \
+        "${NVCC:-$CUDA_HOME/bin/nvcc}" -O2 -lineinfo -arch=sm_120 -cubin \
             "$KUDA/scripts/ops_all.cu" -o "$BUILD/ops.cubin" || return 1
         build_torch "$PT/libs/torch/src/device_cuda.c" -I"$CUDA_HOME/include" \
+            -DTORCH_NATIVE_NVTX \
             "-DTORCH_CUDA_MODULE=\"$BUILD/ops.cubin\"" \
             -L/usr/lib/wsl/lib -l:libcuda.so.1 || return 1
         ;;

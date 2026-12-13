@@ -246,9 +246,16 @@ static void activation_and_greedy(void)
 
 int main(int argc, char **argv)
 {
+#if defined(__ewokos__)
+    const char *expected_backend = "sim";
+    (void)argc;
+    (void)argv;
+#else
     CHECK(argc == 2);
+    const char *expected_backend = argv[1];
+#endif
     const torch_device_info *info = torch_backend_info();
-    CHECK(info && !strcmp(info->backend, argv[1]));
+    CHECK(info && !strcmp(info->backend, expected_backend));
     torch_arena_startup startup;
     CHECK(torch_arena_open(2 * 1024 * 1024, &arena, &startup) == 0);
     gather();

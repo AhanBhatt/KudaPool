@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KudaPool · CUDA benchmark replay</title>
+<style>
+:root{color-scheme:dark;--bg:#101720;--surface:#182331;--line:#344756;--text:#e6f0f5;--muted:#a9bac5;--aqua:#56dab7;--blue:#6baeff;--amber:#f4b65f;--pink:#f38a9e;--violet:#b5a1ff;font-family:system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}main{max-width:1360px;margin:auto;padding:38px 32px 48px}
+h1{font-size:clamp(1.9rem,5vw,3.35rem);letter-spacing:-.065em;margin:0;line-height:1.05}h2{font-size:1rem;margin:0 0 .8rem;letter-spacing:-.02em}p{margin:.45rem 0;color:var(--muted);line-height:1.5}a{color:var(--blue)}.header{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start}.status{border:1px solid var(--line);color:var(--aqua);border-radius:999px;padding:.42rem .75rem;white-space:nowrap;font-size:.8rem}.controls{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:22px 0 16px}.controls label{display:grid;gap:5px;color:var(--muted);font-size:.8rem}.controls label:first-child{min-width:min(100%,340px)}button,select{background:var(--surface);border:1px solid var(--line);color:var(--text);font:inherit;padding:.52rem .68rem;border-radius:5px}button:focus-visible,select:focus-visible,circle:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}.scrub{flex:1;min-width:210px}.scrub input{accent-color:var(--aqua);width:100%}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--line);margin:0 0 16px}.stat{padding:14px 0;min-width:0}.stat span{display:block;color:var(--muted);font-size:.79rem}.stat b{font-size:clamp(1rem,2.8vw,1.6rem);font-variant-numeric:tabular-nums}.layout{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:15px}.wide{grid-column:1/-1}.subtitle{font-size:.81rem;color:var(--muted)}.arena{position:relative;height:28px;background:#0f1820;margin:13px 0 10px;overflow:hidden;border-radius:4px}.arena button{position:absolute;top:0;bottom:0;border:0;padding:0;border-radius:0;min-width:3px;opacity:.91}.legend{display:flex;flex-wrap:wrap;gap:7px 14px;font-size:.77rem;color:var(--muted)}.key{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}.kv-grid{display:grid;grid-template-columns:repeat(32,minmax(0,1fr));gap:2px;margin:13px 0 7px}.page{height:7px;border-radius:1px;background:#253544}.kv-meter{height:8px;background:#0f1820;margin-top:10px;border-radius:5px;overflow:hidden}.kv-meter span{height:100%;display:block;background:var(--aqua)}.plot{width:100%;height:auto;display:block;margin-top:6px;overflow:visible}.plot text{font-size:12px;fill:var(--muted)}.plot line{stroke:var(--line)}.plot circle{cursor:pointer}.plot circle:hover{stroke:var(--text);stroke-width:2}.timeline{display:grid;gap:8px;margin-top:12px}.lane{display:grid;grid-template-columns:88px minmax(0,1fr) 83px;align-items:center;gap:8px;font-size:.76rem}.lane span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.track{height:13px;background:#253544;position:relative;border-radius:2px}.track i{position:absolute;top:0;height:100%;min-width:2px;border-radius:2px}.end{text-align:right;color:var(--muted)}table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{text-align:left;border-bottom:1px solid var(--line);padding:.48rem .36rem}td:not(:first-child),th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}details{margin-top:12px}pre{overflow:auto;max-height:295px;background:#0f1820;border-radius:5px;padding:12px;font-size:.77rem}
+@media(max-width:750px){main{padding:22px 13px 34px}.layout{grid-template-columns:1fr}.wide{grid-column:auto}.summary{grid-template-columns:1fr 1fr}.header{flex-wrap:wrap}.lane{grid-template-columns:67px minmax(0,1fr) 67px}.panel{padding:11px}}
+</style>
+<body><main>
+<header class="header"><div><h1>KudaPool benchmark replay</h1><p id="identity">Reading recorded data</p></div><span class="status" id="state">Recorded results</span></header>
+<div class="controls">
+<label>Workload run<select id="run" aria-label="Workload run"></select></label>
+<label>KV budget<select id="budget" aria-label="KV budget"><option value="">All budgets</option></select></label>
+<button type="button" id="play" aria-pressed="false">Play</button>
+<label class="scrub"><span id="cursor">Engine step</span><input type="range" id="slider" min="0" max="0" value="0" aria-label="Engine step"></label>
+</div>
+<div class="summary" id="header-metrics" aria-live="polite"></div>
+<div class="layout">
+<section class="panel"><h2>Device arena</h2><div id="memory-label" class="subtitle"></div><div id="arena" class="arena" aria-label="Physical suballocations by category"></div><div id="arena-key" class="legend"></div></section>
+<section class="panel"><h2>KV page use</h2><div id="kv-label" class="subtitle"></div><div class="kv-grid" id="kv" aria-label="Physical KV pages owned by requests in the selected step"></div><div id="kv-key" class="legend"></div></section>
+<section class="panel wide"><h2>Host and device transfers</h2><p class="subtitle" id="transfer-caption"></p><svg class="plot" id="plot" viewBox="0 0 920 165" role="img" aria-label="H2D and D2H bytes by measured engine step"></svg><div class="legend" id="transfer-key"></div></section>
+<section class="panel"><h2>Request timelines</h2><div class="subtitle" id="request-label"></div><div class="timeline" id="timeline"></div><div class="legend" id="time-key" style="margin-top:12px"></div></section>
+<section class="panel"><h2>Matched execution modes</h2><div id="comparison"></div></section>
+<section class="panel wide"><h2>Evidence for this run</h2><p id="evidence" class="subtitle"></p><details><summary>Inspect selected step or allocation</summary><pre id="raw"></pre></details></section>
+</div>
+</main>
+<script type="application/octet-stream" id="dataset">%%KUDAPOOL_RECORDS%%</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const colors = ["var(--blue)","var(--aqua)","var(--amber)","var(--violet)"];
+const categories = ["Weights","KV pool","Workspace","Metadata"];
+const bytes = n => n >= 2**30 ? (n / 2**30).toFixed(2) + " GiB" :
+  n >= 2**20 ? (n / 2**20).toFixed(1) + " MiB" : n >= 1024 ? (n / 1024).toFixed(1) + " KiB" : n + " B";
+const millis = n => n == null ? "—" : (n / 1e6).toFixed(1) + " ms";
+const tot = obj => Object.values(obj).reduce((a,b) => a+b,0);
+const svgns = "http://www.w3.org/2000/svg";
+let data, run, cursor=0, timer=null;
+function node(tag, text, cls) { const el=document.createElement(tag); if(text!=null) el.textContent=text;if(cls) el.className=cls;return el; }
+function svg(tag, attrs, text) { const el=document.createElementNS(svgns,tag); for(const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);if(text!=null)el.textContent=text;return el; }
+function key(label,color) { const wrap=node("span");const sw=node("i",null,"key");sw.style.background=color;wrap.append(sw,label);return wrap; }
+function select(i) { cursor=Math.max(0,Math.min(i,run.steps.length-1));$("slider").value=cursor;drawStep(); }
+function runLabel(id) { const p=id.split("-");if(p[0]==="shape")return p[1]+" input tokens · "+p[2].slice(1)+" active · "+p[3];if(p[0]==="natural")return "Dolly replay · seed "+p[1].slice(1)+" · "+p[2];return "KV pressure · "+p[1]+" MiB · "+(p[2]==="cancel"?"with cancellation":"finish all"); }
+function populate() {
+  const chosen=$("budget").value;
+  const visible=data.runs.filter(r=>!chosen||String(r.settings.kv_mib)===chosen);
+  $("run").replaceChildren(...visible.map(r=>{const o=node("option",runLabel(r.summary.run_id));o.value=r.summary.run_id;return o;}));
+  pick();
+}
+function pick() {
+  run=data.runs.find(r=>r.summary.run_id===$("run").value);
+  $("slider").max=run.steps.length-1;
+  const b=run.backend;
+  $("identity").textContent="Qwen2.5-0.5B-Instruct · FP32 · "+b.device+" · driver "+b.driver;
+  const s=run.summary;
+  $("header-metrics").replaceChildren(...[
+    ["Completed",s.completed+" / "+s.offered],["Generated tokens/s",s.generated_tokens_per_s.toFixed(2)],
+    ["Median time to first token",millis(s.ttft_p50_ns)],["Runtime-owned reservation",bytes(run.setup.arena_reserved_bytes)],
+  ].map(([label,value])=>{const d=node("div",null,"stat");d.append(node("span",label),node("b",value));return d;}));
+  arena();
+  compare();
+  select(0);
+}
+function arena() {
+  const cap=run.setup.arena_reserved_bytes;
+  $("arena").replaceChildren(...run.map.map(m=>{
+    const b=node("button");b.type="button";b.setAttribute("aria-label",categories[m.category]+" "+bytes(m.aligned_bytes));
+    b.style.left=100*m.offset_bytes/cap+"%";b.style.width=100*m.aligned_bytes/cap+"%";b.style.background=colors[m.category];
+    b.onclick=()=>inspect(m);return b;
+  }));
+  $("arena-key").replaceChildren(...run.map.map(m=>key(categories[m.category]+" "+bytes(m.aligned_bytes),colors[m.category])),key("Free "+bytes(run.setup.free_bytes),"#0f1820"));
+  $("memory-label").textContent=bytes(run.setup.live_aligned_bytes)+" live within "+bytes(cap)+" reserved";
+}
+function drawStep() {
+  const step=run.steps[cursor];
+  $("cursor").textContent="Engine step "+step.step+" · "+(step.end_ns/1e9).toFixed(2)+" s";
+  plot();
+  kv();
+  timeline();
+  inspect(step);
+}
+function inspect(value) { $("raw").textContent=JSON.stringify(value,null,2); }
+function plot() {
+  const el=$("plot"), w=920, h=165, x0=60, x1=w-12, y0=h-34, y1=11;
+  const maxEnd=run.steps.at(-1).end_ns;
+  const rows=run.steps.map(s=>[tot(s.copies.h2d_bytes),tot(s.copies.d2h_bytes)]);
+  const max=Math.max(1,...rows.flat());
+  const x=s=>x0+s.end_ns/maxEnd*(x1-x0), y=n=>y0-n/max*(y0-y1);
+  el.replaceChildren();
+  for(const p of [0,.5,1]) {
+    el.append(svg("line",{x1:x0,x2:x1,y1:y(max*p),y2:y(max*p)}),
+              svg("text",{x:x0-7,y:y(max*p)+4,"text-anchor":"end"},bytes(Math.round(max*p))));
+  }
+  for(const p of [0,.25,.5,.75,1]) el.append(svg("text",{x:x0+p*(x1-x0),y:y0+24,"text-anchor":p===0?"start":p===1?"end":"middle"},(p*maxEnd/1e9).toFixed(1)+" s"));
+  ["var(--aqua)","var(--amber)"].forEach((fill,k)=>{
+    el.append(svg("polyline",{points:rows.map((r,i)=>x(run.steps[i])+","+y(r[k])).join(" "),
+      stroke:fill,opacity:.7,fill:"none","stroke-width":2}));
+    rows.forEach((r,i)=>{
+      if(k===1&&r[0]===r[1])return;
+      const c=svg("circle",{cx:x(run.steps[i]),cy:y(r[k]),r:i===cursor?4.8:2.5,fill,
+        tabindex:i===cursor?0:-1,role:"button","aria-label":"Step "+run.steps[i].step+" "+(k?"D2H ":"H2D ")+bytes(r[k])});
+      c.append(svg("title",{},c.getAttribute("aria-label")));
+      c.onclick=()=>select(i);
+      c.onkeydown=e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();select(i+(e.key==="ArrowRight"?1:-1));}else if(e.key==="Enter") select(i);};
+      el.append(c);
+    });
+  });
+  el.append(svg("line",{x1:x(run.steps[cursor]),x2:x(run.steps[cursor]),y1:y1,y2:y0,"pointer-events":"none"}));
+  $("transfer-caption").textContent="Setup upload "+bytes(tot(run.setup.h2d_bytes))+
+    " · Measured H2D "+bytes(tot(run.transfers.h2d_bytes))+" · Measured D2H "+bytes(tot(run.transfers.d2h_bytes));
+  $("transfer-key").replaceChildren(key("Host → device","var(--aqua)"),key("Device → host","var(--amber)"));
+}
+function kv() {
+  const step=run.steps[cursor], total=run.kv.pages;
+  const ids=new Map(), owners=step.page_owners??step.requests;
+  owners.forEach((row,i)=>row.pages.forEach(p=>ids.set(p,i)));
+  $("kv").replaceChildren(...Array.from({length:total},(_,p)=>{
+    const o=node("span",null,"page"), i=ids.get(p);if(i!==undefined)o.style.background=colors[i%4];
+    o.title=i===undefined?"Page "+p:"Page "+p+" · "+owners[i].request_id;return o;
+  }));
+  $("kv-key").replaceChildren(...owners.map((row,i)=>key(row.request_id,colors[i%4])));
+  $("kv-label").textContent=bytes(step.memory.logical_kv_used_bytes)+" logical use / "+
+    bytes(run.kv.reserved_bytes)+" reserved · "+total+" physical pages";
+}
+function timeline() {
+  const chosen=run.steps[cursor], end=Math.max(1,chosen.end_ns);
+  const matched=run.requests.filter(r=>r.arrival_ns<=end&&r.completed_ns>=chosen.start_ns);
+  const byId=new Map(run.requests.map(x=>[x.id,x]));
+  const displayed=[...new Set([...chosen.requests.map(r=>r.request_id),...matched.map(r=>r.id)])].slice(0,4);
+  const start=Math.min(...displayed.map(id=>byId.get(id).arrival_ns),chosen.start_ns);
+  const finish=Math.max(...displayed.map(id=>byId.get(id).completed_ns),end);
+  const position=t=>100*(t-start)/Math.max(1,finish-start)+"%";
+  const fragment=displayed.map(id=>{
+    const r=byId.get(id), lane=node("div",null,"lane"), name=node("span",id), track=node("div",null,"track");
+    name.title=id;
+    for(const [a,b,c] of [[r.arrival_ns,r.scheduled_ns,"#576a7b"],[r.scheduled_ns,r.first_token_ns,"var(--blue)"],
+      [r.first_token_ns,r.completed_ns,"var(--aqua)"]]) {
+      if(a==null||b==null)continue;
+      const mark=node("i");mark.style.left=position(a);mark.style.width=(100*(b-a)/Math.max(1,finish-start))+"%";mark.style.background=c;track.append(mark);
+    }
+    for(const p of run.steps.filter(s=>s.preempted.includes(id))){const m=node("i");m.style.left=position(p.start_ns);m.style.background="var(--amber)";track.append(m);}
+    const marker=node("i");marker.style.left=position(r.completed_ns);marker.style.background=r.status==="cancelled"?"var(--pink)":"var(--violet)";track.append(marker);
+    lane.tabIndex=0;lane.onclick=()=>inspect(r);lane.onkeydown=e=>{if(e.key==="Enter")inspect(r)};
+    lane.append(name,track,node("span",r.status,"end"));return lane;
+  });
+  $("timeline").replaceChildren(...fragment);
+  $("request-label").textContent=(start/1e9).toFixed(2)+"–"+(finish/1e9).toFixed(2)+" s since measurement began";
+  $("time-key").replaceChildren(key("Waiting","#576a7b"),key("Prefill","var(--blue)"),key("Decode","var(--aqua)"),key("Preemption","var(--amber)"),key("Complete","var(--violet)"),key("Cancelled","var(--pink)"));
+}
+function compare() {
+  const family=run.summary.run_id.replace(/-(eager|resident)$/,"");
+  const pair=["eager","resident"].map(m=>data.runs.find(r=>r.summary.run_id===family+"-"+m));
+  if(!pair.every(Boolean)) {
+    $("comparison").replaceChildren(node("p",run.summary.run_id.startsWith("pressure-")?
+      "This run tests KV capacity and request lifecycle. Compare the 12, 48 and 192 MiB runs with the budget selector.":
+      "The paired measurement is pending."));
+  } else {
+    const table=node("table"), header=node("tr");
+    ["Metric","Eager","Resident"].forEach(v=>header.append(node("th",v)));
+    const thead=node("thead"), tbody=node("tbody");thead.append(header);table.append(thead,tbody);
+    const fields=[["TTFT median",r=>millis(r.summary.ttft_p50_ns)],["Latency median",r=>millis(r.summary.latency_p50_ns)],
+      ["Generated tokens/s",r=>r.summary.generated_tokens_per_s.toFixed(2)],
+      ["H2D",r=>bytes(tot(r.transfers.h2d_bytes))],["D2H",r=>bytes(tot(r.transfers.d2h_bytes))],
+      ["Completed",r=>r.summary.completed+" / "+r.summary.offered]];
+    if(family.startsWith("natural-"))fields.splice(1,0,["TTFT p95",r=>millis(r.summary.ttft_p95_ns)]);
+    fields.forEach(([label,measure])=>{const row=node("tr");row.append(node("td",label),...pair.map(r=>node("td",measure(r))));tbody.append(row);});
+    $("comparison").replaceChildren(table);
+  }
+  const c=data.oracle;
+  $("evidence").textContent="Raw run "+run.raw_directory+
+    " · "+run.steps.length+" plotted records of "+run.summary.steps+" steps"+
+    (c?" · Qwen CPU reference "+c.top1_agreement+"/"+c.logits_checked+" top-token matches":"")+
+    (data.profiler?" · Nsight transfer audit included":"");
+}
+(async()=>{
+  const encoded=$("dataset").textContent.trim();
+  const compressed=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+  data=await new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
+  $("state").textContent=data.complete?"Locked matrix recorded":"Recorded preview · matrix running";
+  for(const budget of [...new Set(data.runs.map(r=>r.settings.kv_mib))].sort((a,b)=>a-b)) {
+    const o=node("option",budget+" MiB");o.value=budget;$("budget").append(o);
+  }
+  $("run").onchange=pick;$("budget").onchange=populate;
+  $("slider").oninput=e=>select(+e.target.value);
+  $("play").onclick=()=>{
+    if(timer){clearInterval(timer);timer=null;$("play").textContent="Play";$("play").setAttribute("aria-pressed","false");return;}
+    if(cursor===run.steps.length-1)select(0);
+    $("play").textContent="Pause";$("play").setAttribute("aria-pressed","true");
+    timer=setInterval(()=>{if(cursor+1>=run.steps.length){$("play").click();return;}select(cursor+1);},175);
+  };
+  populate();
+})().catch(e=>{$("identity").textContent="Could not read the embedded benchmark data · "+e.message;});
+</script></body>
+</html>

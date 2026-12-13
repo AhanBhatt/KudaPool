@@ -42,6 +42,7 @@ class LLMEngine:
         self.requests = {}
         self._next_seq_id = 0
         self.last_schedule = []
+        self.last_pages = []
 
     # -- request intake ------------------------------------------------------
 
@@ -103,6 +104,10 @@ class LLMEngine:
              "tokens": len(e.token_ids), "position": e.positions[0],
              "pages": list(e.seq.block_table)}
             for e in entries
+        ]
+        self.last_pages = [
+            {"request_id": seq.request_id, "pages": list(seq.block_table)}
+            for seq in self.scheduler.running
         ]
         if not entries:
             if self.scheduler.has_unfinished():

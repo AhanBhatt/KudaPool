@@ -1,0 +1,52 @@
+EwokOS revision 5ffa3824be53c7690e6395b3bee1ef1069c65390
+aarch64-none-elf-gcc (Arm GNU Toolchain 14.3.Rel1 (Build arm-14.174)) 14.3.1 20250623
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+Copyright (c) 2003-2023 Fabrice Bellard and the QEMU Project developers
+
+=== ewokos booting ===
+
+kernel: init kernel malloc     ... [OK]
+kernel: init sd                ... [OK]
+kernel: load kernel config     ... [OK]
+kernel: remapping kernel mem   ... [OK]
+-----------------------------------------------------
+ ______           ______  _    _   ______  ______
+(  ___ \|\     /|(  __  )| \  / \ (  __  )(  ___ \
+| (__   | | _ | || |  | || (_/  / | |  | || (____
+|  __)  | |( )| || |  | ||  _  (  | |  | |(____  )
+| (___  | || || || |__| || ( \  \ | |__| |  ___) |
+(______/(_______)(______)|_/  \_/ (______)\______)
+
+  machine              virt
+  arch                 aarch64-16k
+  cores                4
+  kernel_timer_freq    1024
+  mem_offset           0x0000000040000000
+  phy mem size         8192 MB
+  usable mem size      1024 MB
+  mmio_base            Phy:0x0000000008000000 V:0x0000004060000000 (64 MB)
+  kernel image         Phy:0x000000004004c000 ~ 0x0000000040130000 (912 KB)
+  vsyscall info        Phy:0x0000000040130000 ~ 0x0000000040134000 (16 KB)
+  kernel page dir      Phy:0x0000000040134000 ~ 0x0000000040234000 (1024 KB)
+  allocable page dir   Phy:0x0000000040234000 ~ 0x00000000403b8000 (1 MB)
+  kmalloc boot         Phy:0x00000000403b8000 ~ 0x00000000405fc000 (2 MB)
+  kmalloc window       V:0x0000004040000000 ~ 0x0000004060000000 (512 MB max)
+  sys_dma_base         Phy:0x00000000405fc000 ~ 0x0000000080000000 (1018 MB)
+  allocable mem info   Phy:0x00000000405fc000 ~ 0x0000000080000000 (1018 MB)
+  max proc num         128
+  max task total       512
+  max task per proc    64
+-----------------------------------------------------
+kernel: init kernel event      ... [OK]
+kernel: loading init ... [ok]
+kernel: start cores ... 0 1 2 3
+sim: 2336 independently checked FP32 outputs and greedy tie-breaking passed
+tiny fixture step 0 token 119 matched
+tiny fixture step 1 token 81 matched
+tiny fixture step 2 token 81 matched
+tiny fixture step 3 token 81 matched
+KudaPool EwokOS tiny prefill and decode passed

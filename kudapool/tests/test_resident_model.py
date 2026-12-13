@@ -133,3 +133,36 @@ class ResidentTiny(unittest.TestCase):
             self.assertEqual(_torch._arena_stats()["logical_kv_used_bytes"], 0)
         finally:
             model.close()
+
+    def test_prefix_cow_keeps_other_request_page_and_outputs(self):
+        backend = os.environ.get("TEST_BACKEND", "sim")
+        cfg, weights = load_model(helpers.NPZ)
+        settings, plan = tiny_plan(cfg, weights, backend)
+        model = ResidentModel(cfg, weights, settings, plan)
+        try:
+            engine = LLMEngine(model, get_tokenizer(helpers.NPZ, cfg.arch),
+                               CacheConfig(num_blocks=model.num_blocks, enable_prefix_caching=True),
+                               SchedulerConfig(max_num_seqs=4, max_num_batched_tokens=128))
+            ids = (list(IDS) * 7)[:32]
+            params = SamplingParams(temperature=0, max_tokens=4, ignore_eos=True)
+            engine.add_request("parent", ids, params)
+            engine.step()
+            parent = engine.requests["parent"].seqs[0]
+            before = list(parent.block_table)
+            engine.add_request("child", ids, params)
+            outs = {out.request_id: out for out in engine.step()}
+            child = engine.requests["child"].seqs[0]
+            self.assertEqual(parent.block_table[:2], before)
+            self.assertEqual(child.block_table[0], before[0])
+            self.assertNotEqual(child.block_table[1], before[1])
+            self.assertEqual(_torch._arena_stats()["d2d_bytes"]["kv"], model.block_bytes)
+            self.assertEqual(outs["parent"].outputs[0].token_ids[:1],
+                             outs["child"].outputs[0].token_ids)
+            while engine.has_unfinished_requests():
+                engine.step()
+            pa = engine._output(engine.requests["parent"])
+            ch = engine._output(engine.requests["child"])
+            self.assertEqual(pa.outputs[0].token_ids, ch.outputs[0].token_ids)
+            self.assertEqual(_torch._arena_stats()["logical_kv_used_bytes"], 0)
+        finally:
+            model.close()

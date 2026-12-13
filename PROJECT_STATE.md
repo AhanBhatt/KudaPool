@@ -53,4 +53,10 @@ The Qwen memory planner verified 290 unique FP32 parameter allocations and a 2,7
 
 The resident HTTP worker passed four concurrent streams, exact agreement with the official tokenizer and CPU-generated text, EOS, invalid controls, active disconnect and queue overflow. The live overload run reached four active and 64 waiting requests, returned HTTP 429 for the next request and reclaimed every page. The original 13 protocol checks passed. [HTTP verification](kudapool/results/http/http_smoke.json)
 
-Finish KV-capacity pressure and COW coverage, whole-model profiler checks, the locked benchmark matrix, QEMU, the report, the demo and the GitHub release.
+The 12 MiB KV run forced 16 preemptions and 4,096 recomputed tokens both with and without cancellation. Each non-cancelled output matched the roomy GPU reference exactly. All eight cancellations per pressure run stopped after eight emitted tokens. The 48 and 192 MiB runs recorded zero preemptions. [Pressure results](kudapool/results/pressure)
+
+EwokOS AArch64 virt booted under QEMU and passed the 2,336 operator checks plus the two-layer fixture's prefill and three decode steps against the independent oracle. [Guest serial output](kudapool/results/qemu/serial.txt)
+
+Nsight measured 16,105,603,588 bytes H2D and 236,383,296 bytes D2H for the eager trace. The matching resident range contained only 9,872 bytes H2D of metadata and 64 bytes D2H of token IDs. Neither trace allocated driver buffers during generation. The app counters reconciled with Nsight. The real-model minimum prompt also passed Compute Sanitizer memcheck with zero errors and leaks. [Profiler reconciliation](kudapool/results/profiler/nsight_summary.json) · [Model memcheck](kudapool/results/qwen/memcheck.txt)
+
+Run the full shape and natural prompt matrix, inspect the generated standalone report, record the demo, and publish the GitHub v1.0 release. The raw preliminary pressure and profiler artifacts remain in `~/kudapool-build/pressure-check` and `~/kudapool-build/nsight-final`.

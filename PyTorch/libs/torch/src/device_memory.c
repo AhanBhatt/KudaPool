@@ -257,6 +257,21 @@ int torch_arena_pointer(torch_arena *arena, torch_allocation id, size_t offset,
     return 0;
 }
 
+int torch_arena_offset(torch_arena *arena, torch_allocation id,
+                       size_t *offset, size_t *payload, size_t *aligned, int *category)
+{
+    if (check(arena))
+        return -1;
+    const span *s = range(arena, id, 0, 0);
+    if (!s)
+        return -1;
+    *offset = s->offset;
+    *payload = s->payload;
+    *aligned = s->aligned;
+    *category = (int)s->category;
+    return 0;
+}
+
 static void count_copy(torch_arena *arena, torch_copy_kind kind,
                        torch_mem_category category, size_t bytes)
 {

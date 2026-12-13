@@ -3,11 +3,13 @@
 from array import array
 from copy import copy
 from math import cos, prod, sin
+import os
 from time import perf_counter_ns
 
 import _torch
 import torch
 
+from .device_ranges import device_range
 
 WORKSPACE = 2
 METADATA = 3
@@ -82,6 +84,7 @@ class ResidentModel:
         self.last_step = None
         self.eos_ids = None
         self.opened = False
+        self.profiling = os.environ.get("KUDAPOOL_PROFILE") == "1"
 
         if self.block_bytes != plan["kv"]["bytes_per_page"]:
             raise ValueError("KV plan differs from the loaded model dimensions")
@@ -89,7 +92,8 @@ class ResidentModel:
         self.startup = _torch._arena_open(plan["arena_reserved_bytes"])
         self.opened = True
         try:
-            self.load_weights(weights)
+            with device_range("weight upload", self.profiling):
+                self.load_weights(weights)
             self.kv = self.reserve(plan["kv"]["reserved_bytes"], KV)
             _torch._arena_zero(self.kv)
             for category, label in ((WORKSPACE, "workspace"), (METADATA, "metadata")):
@@ -103,7 +107,8 @@ class ResidentModel:
                 raise RuntimeError("live arena allocation differs from the memory plan")
             self.load_stats = ledger
         except BaseException:
-            self.close()
+            with device_range("initialization failure", self.profiling):
+                self.close()
             raise
 
     def validate_weights(self, weights, plan):
@@ -192,6 +197,16 @@ class ResidentModel:
     def set_live_pages(self, count):
         _torch._arena_set_kv_used(count * self.block_bytes)
 
+    def allocation_map(self):
+        names = {span[0]: name for name, span in self.w.items() if name != "lm_head.weight"}
+        names.setdefault(self.w["lm_head.weight"][0], "lm_head.weight")
+        names.update(zip(self.allocations, ("paged KV", "workspace", "metadata"), strict=True))
+        return sorted(
+            [dict(_torch._arena_offset(handle), allocation_id=handle, name=name)
+             for handle, name in names.items()],
+            key=lambda row: row["offset_bytes"],
+        )
+
     def kv_layer(self, layer, value):
         return part(self.kv, (layer + int(value) * self.cfg.n_layers) * self.layer_bytes,
                     self.layer_bytes)
@@ -216,11 +231,16 @@ class ResidentModel:
 
     def to_shadow(self, view):
         h, off, n = view
-        memoryview(self.shadow[h])[off:off + n] = _torch._arena_download(view)
+        if self.profiling:
+            with device_range("eager host read", True):
+                memoryview(self.shadow[h])[off:off + n] = _torch._arena_download(view)
+        else:
+            memoryview(self.shadow[h])[off:off + n] = _torch._arena_download(view)
 
     def read_result(self, view):
         if self.mode == "resident":
-            return _torch._arena_download(view)
+            with device_range("explicit host read", self.profiling):
+                return _torch._arena_download(view)
         h, off, n = view
         return bytes(memoryview(self.shadow[h])[off:off + n])
 
@@ -228,7 +248,11 @@ class ResidentModel:
         if self.mode == "eager":
             for view in merge_ranges(reads):
                 self.to_device(view)
-        self.kernel_ms += _torch._arena_launch(name, blocks, args)
+        if self.profiling and name in {"resident_append", "resident_attention"}:
+            with device_range("KV append" if name == "resident_append" else "paged attention", True):
+                self.kernel_ms += _torch._arena_launch(name, blocks, args)
+        else:
+            self.kernel_ms += _torch._arena_launch(name, blocks, args)
         if self.mode == "eager":
             for view in merge_ranges(writes):
                 self.to_shadow(view)
@@ -373,6 +397,9 @@ class ResidentModel:
         return result
 
     def execute_greedy(self, entries):
+        if self.profiling:
+            with device_range("prefill" if any(e.is_prefill for e in entries) else "decode", True):
+                return self.forward(entries)
         return self.forward(entries)
 
     def execute_logits(self, entries):

@@ -191,6 +191,45 @@ with `bash kudapool/scripts/check-operators.sh`. Use
 `python -m kudapool.http_smoke --output DIR` in the runtime environment
 to exercise the HTTP integration. [Recorded HTTP smoke results](kudapool/results/http/http_smoke.json)
 
+## Collect the workload matrix and traces
+
+Run the locked workload on a quiet native CUDA host after preparing the
+token files. Each run writes its environment, request log, step log,
+allocation snapshots and summary into its own directory.
+
+```bash
+PY="$HOME/kudapool-build/venvs/runtime/bin/python"
+"$PY" -m kudapool bench --suite all --output "$HOME/kudapool-data/benchmark"
+"$PY" -m kudapool report --results "$HOME/kudapool-data/benchmark" --output report/index.html
+```
+
+To collect the matched Nsight traces, run this from the CUDA host after
+installing Nsight Systems.
+
+```bash
+OUT="$HOME/kudapool-data/profiles"
+mkdir -p "$OUT"
+for mode in resident eager; do
+  nsys profile --trace=cuda,nvtx --sample=none --cpuctxsw=none -o "$OUT/$mode" \
+    "$PY" -m kudapool profile --mode "$mode" --output "$OUT"
+  nsys export --type sqlite -o "$OUT/$mode.sqlite" "$OUT/$mode.nsys-rep"
+done
+"$PY" -m kudapool.trace_audit "$OUT"
+```
+
+The trace includes setup and excluded warm-up. Its measured NVTX range has
+the same workload in each mode. The trace auditor reconciles actual CUDA
+copy totals with the runtime ledger by direction and checks the measured
+range for added driver allocations. [Recorded trace audit](kudapool/results/profiler/nsight_summary.json)
+
+Run the separate guest check with the pinned EwokOS AArch64 virt SDK and
+root filesystem, Arm GNU AArch64 bare-metal toolchain and QEMU.
+
+```bash
+python3.12 -m kudapool.qemu --ewokos "$EWOKOS_ROOT" --toolchain "$ARM_GNU" \
+    --output "$HOME/kudapool-build/qemu-tiny.txt"
+```
+
 ## Upstream project overview
 
 ### evokes.apps

@@ -7,11 +7,33 @@
 #include <limits.h>
 #include <math.h>
 #include <string.h>
+#ifdef TORCH_NATIVE_NVTX
+#include <nvtx3/nvToolsExt.h>
+#endif
 
 static PyObject *fail(void)
 {
     PyErr_SetString(PyExc_RuntimeError, torch_last_error());
     return NULL;
+}
+
+static PyObject *range_push(PyObject *self, PyObject *value)
+{
+    const char *name = PyUnicode_AsUTF8(value);
+    if (!name)
+        return NULL;
+#ifdef TORCH_NATIVE_NVTX
+    nvtxRangePushA(name);
+#endif
+    Py_RETURN_NONE;
+}
+
+static PyObject *range_pop(PyObject *self, PyObject *unused)
+{
+#ifdef TORCH_NATIVE_NVTX
+    nvtxRangePop();
+#endif
+    Py_RETURN_NONE;
 }
 
 static PyObject *allocate(PyObject *self, PyObject *args)
@@ -42,6 +64,20 @@ static PyObject *release(PyObject *self, PyObject *value)
     if (torch_arena_free(torch_arena_current(), id))
         return fail();
     Py_RETURN_NONE;
+}
+
+static PyObject *offset_of(PyObject *self, PyObject *value)
+{
+    torch_allocation id = PyLong_AsUnsignedLongLong(value);
+    if (PyErr_Occurred())
+        return NULL;
+    size_t offset, payload, aligned;
+    int category;
+    if (torch_arena_offset(torch_arena_current(), id, &offset, &payload, &aligned, &category))
+        return fail();
+    return Py_BuildValue("{s:K,s:K,s:K,s:i}", "offset_bytes", (unsigned long long)offset,
+                         "payload_bytes", (unsigned long long)payload,
+                         "aligned_bytes", (unsigned long long)aligned, "category", category);
 }
 
 typedef struct {
@@ -297,10 +333,13 @@ static PyObject *launch(PyObject *self, PyObject *args)
 PyMethodDef torch_resident_methods[] = {
     {"_arena_alloc", allocate, METH_VARARGS, NULL},
     {"_arena_free", release, METH_O, NULL},
+    {"_arena_offset", offset_of, METH_O, NULL},
     {"_arena_upload", upload, METH_VARARGS, NULL},
     {"_arena_download", download, METH_O, NULL},
     {"_arena_copy", copy_device, METH_VARARGS, NULL},
     {"_arena_zero", zero, METH_O, NULL},
     {"_arena_launch", launch, METH_VARARGS, NULL},
+    {"_nvtx_push", range_push, METH_O, NULL},
+    {"_nvtx_pop", range_pop, METH_NOARGS, NULL},
     {NULL, NULL, 0, NULL}
 };

@@ -1,0 +1,52 @@
+{
+  "offered": 32,
+  "completed": 32,
+  "cancelled": 0,
+  "rejected": 0,
+  "timeouts": 0,
+  "elapsed_s": 40.245860645,
+  "completed_per_s": 0.7951128261926128,
+  "generated_tokens": 4096,
+  "generated_tokens_per_s": 101.77444175265444,
+  "ttft_p50_ns": 4579599502,
+  "ttft_range_ns": [
+    109686371,
+    5679819069
+  ],
+  "ttft_p95_ns": 5675267274,
+  "latency_p95_ns": 12559822730,
+  "latency_p50_ns": 9167500330,
+  "latency_range_ns": [
+    4324379275,
+    12633085834
+  ],
+  "preemptions": 0,
+  "recomputed_tokens": 0,
+  "step_p50_ns": 33131296,
+  "steps": 1038,
+  "run_id": "pressure-48-finish-resident",
+  "mode": "resident",
+  "finished": true,
+  "warmup": {
+    "offered": 0,
+    "completed": 0,
+    "cancelled": 0,
+    "rejected": 0,
+    "timeouts": 0,
+    "elapsed_s": 2.455e-06,
+    "completed_per_s": 0.0,
+    "generated_tokens": 0,
+    "generated_tokens_per_s": 0.0,
+    "ttft_p50_ns": null,
+    "ttft_range_ns": null,
+    "ttft_p95_ns": null,
+    "latency_p95_ns": null,
+    "latency_p50_ns": null,
+    "latency_range_ns": null,
+    "preemptions": 0,
+    "recomputed_tokens": 0,
+    "step_p50_ns": null,
+    "steps": 0
+  },
+  "valid_main_comparison": true
+}

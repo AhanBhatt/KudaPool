@@ -31,6 +31,18 @@ def main():
         from . import serve
 
         return serve.main(sys.argv[2:])
+    if sys.argv[1:2] == ["bench"]:
+        from . import bench
+
+        return bench.main(sys.argv[2:])
+    if sys.argv[1:2] == ["profile"]:
+        from . import profile
+
+        return profile.main(sys.argv[2:])
+    if sys.argv[1:2] == ["report"]:
+        from . import report
+
+        return report.main(sys.argv[2:])
     parser = argparse.ArgumentParser(prog="python -m kudapool", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("assets", help="download or verify locked assets")
@@ -38,6 +50,9 @@ def main():
     commands.add_parser("reference", help="generate CPU FP32 reference logits")
     commands.add_parser("plan", help="validate the bounded Qwen memory layout")
     commands.add_parser("serve", help="serve Qwen with a single resident device owner")
+    commands.add_parser("bench", help="run the locked CUDA workload matrix")
+    commands.add_parser("profile", help="run the matched Nsight workload")
+    commands.add_parser("report", help="generate the standalone recorded report")
     doctor = commands.add_parser("doctor", help="check driver, device and extension identity")
     check = commands.add_parser("check", help="run the synchronous backend smoke tests")
     for target in (doctor, check):

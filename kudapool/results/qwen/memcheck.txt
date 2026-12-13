@@ -1,0 +1,5 @@
+========= COMPUTE-SANITIZER
+1/1 dolly-3610
+{"passed": true, "prompts": 1, "logits_checked": 1, "relative_l2_max": 2.923080658945179e-06, "max_abs": 5.054473876953125e-05, "top1_agreement": 1}
+========= LEAK SUMMARY: 0 bytes leaked in 0 allocations
+========= ERROR SUMMARY: 0 errors

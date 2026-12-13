@@ -1,0 +1,116 @@
+{
+  "eager": {
+    "weight_upload": {
+      "h2d_bytes": {
+        "bytes": 1976131072,
+        "calls": 290
+      },
+      "d2h_bytes": {
+        "bytes": 0,
+        "calls": 0
+      },
+      "d2d_bytes": {
+        "bytes": 0,
+        "calls": 0
+      },
+      "driver_allocations": {},
+      "duration_ns": 1123468151
+    },
+    "measured": {
+      "h2d_bytes": {
+        "bytes": 16105603588,
+        "calls": 9871
+      },
+      "d2h_bytes": {
+        "bytes": 236383296,
+        "calls": 3688
+      },
+      "d2d_bytes": {
+        "bytes": 0,
+        "calls": 0
+      },
+      "driver_allocations": {},
+      "duration_ns": 1930572586
+    },
+    "app_copy_categories": {
+      "h2d_bytes": {
+        "weights": 15809274368,
+        "kv": 18481152,
+        "workspace": 277034496,
+        "metadata": 813572,
+        "alignment": 0
+      },
+      "d2h_bytes": {
+        "weights": 0,
+        "kv": 2482176,
+        "workspace": 233901056,
+        "metadata": 64,
+        "alignment": 0
+      },
+      "d2d_bytes": {
+        "weights": 0,
+        "kv": 0,
+        "workspace": 0,
+        "metadata": 0,
+        "alignment": 0
+      }
+    }
+  },
+  "resident": {
+    "weight_upload": {
+      "h2d_bytes": {
+        "bytes": 1976131072,
+        "calls": 290
+      },
+      "d2h_bytes": {
+        "bytes": 0,
+        "calls": 0
+      },
+      "d2d_bytes": {
+        "bytes": 0,
+        "calls": 0
+      },
+      "driver_allocations": {},
+      "duration_ns": 334574975
+    },
+    "measured": {
+      "h2d_bytes": {
+        "bytes": 9872,
+        "calls": 48
+      },
+      "d2h_bytes": {
+        "bytes": 64,
+        "calls": 8
+      },
+      "d2d_bytes": {
+        "bytes": 0,
+        "calls": 0
+      },
+      "driver_allocations": {},
+      "duration_ns": 201597590
+    },
+    "app_copy_categories": {
+      "h2d_bytes": {
+        "weights": 0,
+        "kv": 0,
+        "workspace": 0,
+        "metadata": 9872,
+        "alignment": 0
+      },
+      "d2h_bytes": {
+        "weights": 0,
+        "kv": 0,
+        "workspace": 0,
+        "metadata": 64,
+        "alignment": 0
+      },
+      "d2d_bytes": {
+        "weights": 0,
+        "kv": 0,
+        "workspace": 0,
+        "metadata": 0,
+        "alignment": 0
+      }
+    }
+  }
+}
