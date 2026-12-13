@@ -71,6 +71,8 @@ def render(audit):
                       f"Each replay offered {calibration['arrival_rate']:.4f} requests/s with a "
                       f"{calibration['request_timeout_s']:g}-second timeout. Each seed replays 512 prompts. "
                       "Engine latency includes waiting from scheduled arrival and excludes tokenization. "
+                      "Both modes use the same recorded arrivals and scheduling policy. Effective batches "
+                      "can differ as requests finish at different times. "
                       "Latency samples use completed requests. The offered, rejected, and timed-out counts "
                       "cover every arrival.", ""])
         natural_rows = []

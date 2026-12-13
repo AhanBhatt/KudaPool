@@ -12,6 +12,28 @@ decoder on the RTX 5070. Comparative benchmarks and the release remain
 in progress.
 See [PROJECT_STATE.md](PROJECT_STATE.md) for the current checkpoint.
 
+## Supported scope
+
+The resident path runs the pinned Qwen2.5-0.5B-Instruct checkpoint in FP32
+with greedy sampling, a 2,048-token context, and one device-owning worker.
+It serves up to four active requests and queues up to 64. The CUDA builds
+use synchronous kernels and one fixed 4 GiB runtime-owned arena by default.
+The arena cap covers the runtime's tensors and scratch space. The CUDA
+context, modules, and other GPU clients contribute to whole-device usage.
+
+Native inference and performance were tested on the RTX 5070 Laptop GPU
+under Ubuntu 24.04 on WSL2. Separate host KUDA simulation and EwokOS AArch64
+QEMU runs verify the decoder fixtures and portable operators on CPU.
+Physical EwokOS GPU boards, quantized resident inference, training,
+multi-GPU execution, asynchronous kernels, and alternate sampling policies
+are outside this release's tested scope.
+
+The pinned upstream `-std=c99` host scripts fail on GCC 13 without the POSIX
+clock declarations. The baseline rerun exposes those declarations through
+`-D_POSIX_C_SOURCE=200809L`. Its logs also preserve GCC warnings in the
+attention and tokenizer code and an inherited broken pipe when a client
+disconnects. [Original logs and fixture hashes](kudapool/BASELINE.md)
+
 ## Measured shape sweep
 
 Each cell ran four warm-up requests and 16 measured requests with 32 generated
