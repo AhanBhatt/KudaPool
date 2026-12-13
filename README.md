@@ -122,6 +122,21 @@ installs the [locked official CPU packages](kudapool/requirements/reference.lock
 into a third environment. Use its Python with `-I` and clear `PYTHONPATH`
 so the custom `torch` cannot shadow the reference implementation.
 
+## Prepare the reproducible prompt workload
+
+```bash
+bash kudapool/scripts/setup-assets.sh
+~/kudapool-build/venvs/assets/bin/python -m kudapool prepare
+```
+
+The command verifies the pinned tokenizer files and Dolly digest before
+tokenizing. It writes a manifest and JSONL token IDs under
+`~/kudapool-data/workloads`. The 128 development and 512 reporting prompts
+are disjoint and sorted by the prescribed SHA-256 keys. Regenerating the
+files produced identical bytes. The [verification summary](kudapool/results/workload/verification.json)
+records their hashes and distributions. The JSONL uses instructions and
+contexts from Databricks Dolly 15k under CC BY-SA 3.0.
+
 ## Upstream project overview
 
 ### evokes.apps

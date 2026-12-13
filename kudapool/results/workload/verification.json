@@ -1,0 +1,79 @@
+{
+  "dataset": {
+    "id": "databricks/databricks-dolly-15k",
+    "license": "CC-BY-SA-3.0",
+    "revision": "d72c16e4644a463b9c678c71d9440befd4594556",
+    "sha256": "2df9083338b4abd6bceb5635764dab5d833b393b55759dffb0959b6fcbf794ec",
+    "source_url": "https://huggingface.co/datasets/databricks/databricks-dolly-15k"
+  },
+  "development": {
+    "categories": {
+      "brainstorming": 12,
+      "classification": 37,
+      "closed_qa": 23,
+      "creative_writing": 4,
+      "general_qa": 13,
+      "information_extraction": 18,
+      "open_qa": 12,
+      "summarization": 9
+    },
+    "count": 128,
+    "length_range": [
+      32,
+      476
+    ],
+    "path": "development.jsonl",
+    "sha256": "77d4887f2a4c657085afb261494965e81e551bd84ebf4a8943434006db4af2f3",
+    "tokens": 14340
+  },
+  "reporting": {
+    "categories": {
+      "brainstorming": 49,
+      "classification": 140,
+      "closed_qa": 88,
+      "creative_writing": 27,
+      "general_qa": 29,
+      "information_extraction": 72,
+      "open_qa": 55,
+      "summarization": 52
+    },
+    "count": 512,
+    "length_range": [
+      32,
+      504
+    ],
+    "path": "reporting.jsonl",
+    "sha256": "ec8c93b2ab671d1becfe321b4a15ba83d8dd651ae0fb1f66597ee645b05b8282",
+    "tokens": 62808
+  },
+  "selection": {
+    "calibration_development_indices": [
+      0,
+      64
+    ],
+    "generation_prompt": true,
+    "prompt_length": [
+      32,
+      512
+    ],
+    "reference_development_indices": [
+      64,
+      96
+    ],
+    "system": "You are a helpful assistant."
+  },
+  "tokenizer": {
+    "file_hashes": {
+      "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+      "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    },
+    "id": "Qwen/Qwen2.5-0.5B-Instruct",
+    "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "tokenizers": "0.23.3",
+    "transformers": "5.27.1"
+  },
+  "workload_manifest_sha256": "667b3f54c456df877359eff12c3e734a2b6ae7bf9344de46df1c17ef29d269c9"
+}

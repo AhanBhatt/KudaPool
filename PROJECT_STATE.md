@@ -27,6 +27,8 @@ The acceptance contract is the December 12, 2026 build specification (SHA-256 `4
 
 The tensor shape and view constructors now check dimension products, byte counts, storage bounds and positive slice arithmetic. Both host builds passed the five new regression cases and reran the existing compatibility, lifecycle and backend smoke suites.
 
+The locked tooling environment prepared 128 development and 512 reporting prompts with the pinned Qwen tokenizer. Two runs produced byte-identical manifests and token arrays, and the verification checked disjointness, ordering, partition, token range and hashes. The local files are in `~/kudapool-data/workloads`. [Workload verification](kudapool/results/workload/verification.json)
+
 Implement shared-storage coherence and lifetime, including host materialization, alias mutation, contiguous and strided device copies, and an audit of every host pointer access. Use the arena for all resident allocations. Then wire resident operators and test tiny prefill and decode against the independent oracle.
 
 Shared-storage residency, paged GPU KV, Qwen inference, serving changes, QEMU validation, comparative profiling, report, demo and the v1 release remain pending.
