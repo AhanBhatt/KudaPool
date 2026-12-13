@@ -1,0 +1,82 @@
+{
+  "passed": true,
+  "identity": {
+    "project_commit": "b12efd35ae3f54310766b10052ad70b3df002cee",
+    "backend": "sim",
+    "device": "EwokOS KUDA sim (CPU)",
+    "compute_capability": null,
+    "driver_api_version": null,
+    "toolkit_version": null,
+    "module": null,
+    "device_free_bytes": 8589934592,
+    "device_total_bytes": 8589934592,
+    "completed_launches": 0,
+    "upstream_commit": "aa3f0950dbe1b706a0bb88994633d80e05d470ce",
+    "module_sha256": "5e004e64ed85f83abd3fd1a7c9a3da19e936b36e90d1468040cb4fcc53960548",
+    "extensions": {
+      "_torch": {
+        "path": "/home/bhatt/kudapool-build/sim/_torch.so",
+        "sha256": "5e004e64ed85f83abd3fd1a7c9a3da19e936b36e90d1468040cb4fcc53960548"
+      },
+      "_vllm": {
+        "path": "/home/bhatt/kudapool-build/sim/_vllm.so",
+        "sha256": "dead2e3cd9b919d3681ab048caab2158dd6c52b79ba991985ac1ceca61e0b901"
+      }
+    },
+    "python": "3.12.3",
+    "system": "Linux",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "links_libcuda": false,
+    "contains_ku_symbols": true
+  },
+  "smoke": {
+    "probes": [
+      {
+        "kernel": "vec_add",
+        "dtype": "float32",
+        "exact_matches": 65536,
+        "grid": 256,
+        "block": 256,
+        "event_ms": 0.11040999740362167,
+        "output_sha256": "7fe78de8adbde31c3f067ea2bf836a784246bab6eb3c277886a1b83a24bbf50a",
+        "first_four": [
+          -63.6875,
+          -63.5,
+          -63.3125,
+          -63.125
+        ],
+        "probe_payload_bytes": 786432,
+        "zero_bytes_checked": 262144,
+        "h2d_bytes": 524288,
+        "d2d_bytes": 524288,
+        "d2h_bytes": 524288
+      },
+      {
+        "kernel": "vec_add",
+        "dtype": "float32",
+        "exact_matches": 65537,
+        "grid": 257,
+        "block": 256,
+        "event_ms": 0.11095599830150604,
+        "output_sha256": "a55ec9ea7e8b9d3877680a35258bb19b4583151f62022e6626edc7940b71b7e9",
+        "first_four": [
+          -63.6875,
+          -63.5,
+          -63.3125,
+          -63.125
+        ],
+        "probe_payload_bytes": 786444,
+        "zero_bytes_checked": 262148,
+        "h2d_bytes": 524296,
+        "d2d_bytes": 524296,
+        "d2h_bytes": 524296
+      }
+    ],
+    "framework_add": [
+      3.0,
+      4.0,
+      -8.0
+    ],
+    "completed_launches": 3
+  }
+}

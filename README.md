@@ -52,6 +52,33 @@ device launch for `torch.add`. This prevents a CPU implementation from
 passing on the strength of correct values alone. CUDA and SIM run in
 separate processes. The compatibility suites still exercise CPU operators.
 
+### Recorded results
+
+The [full verification transcript](kudapool/results/backend/verification.txt)
+comes from a clean clone of [b12efd35](https://github.com/AhanBhatt/KudaPool/commit/b12efd35ae3f54310766b10052ad70b3df002cee)
+on Ubuntu 24.04.3 under WSL2, NVIDIA driver 610.74 and nvcc 13.3.33.
+The [CUDA run](kudapool/results/backend/cuda-host.json) and
+[SIM run](kudapool/results/backend/sim.json) matched the independently computed
+FP32 output bytes for every element. Their SHA-256 output hashes also matched.
+
+| Native probe | Exact matches | Three device buffers | CUDA event interval |
+| --- | ---: | ---: | ---: |
+| Aligned `vec_add` | 65,536 | 786,432 bytes | 0.535328 ms |
+| Odd-length `vec_add` | 65,537 | 786,444 bytes | 0.055552 ms |
+
+These are individual smoke checks. The first launch can include lazy initialization.
+No inference or speedup estimate follows from these times. The JSON copy sizes
+come from the submitted buffer lengths. Each probe uploads two inputs, seeds
+and clears the output, reads back the zeros, launches, copies the result
+device-to-device, downloads it and frees all three buffers. The CUDA memory
+snapshot describes the whole device. The buffer column counts only requested
+payload bytes for that probe.
+
+The gate rejected a hidden GPU, a missing build and SIM substituted for
+CUDA. [Memcheck](kudapool/results/backend/memcheck.txt) found zero errors and
+zero leaked bytes. [Initcheck](kudapool/results/backend/initcheck.txt) found
+zero errors. Sanitizer coverage here is limited to the backend probes.
+
 ## Reproduce the baseline
 
 Use Ubuntu 24.04 in WSL2, Git, GCC, Bash, Python 3.12, `python3.12-dev` and

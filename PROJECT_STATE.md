@@ -10,12 +10,15 @@ The requested first pass stops after milestones 0 and 1 of the December 12, 2026
 - Keep assets under `~/kudapool-data` and builds and isolated environments under `~/kudapool-build`. [Reproduction commands](README.md#reproduce-the-baseline) run from the checkout root. Baseline results are CPU and KUDA simulator evidence only.
 - The runtime, asset and reference environments are separate. The reference setup reproduced all 40 locked packages in a second environment. It loaded official PyTorch 2.15.0+cpu and Transformers 5.27.1 even with the custom package on the parent Python path. No official reference inference has run.
 
-## Milestone 1 · Native host adapter
+## Milestone 1 · Verified December 13, 2026
 
 - The [host builder](vLLM/scripts/build_host_modules.sh) produces independent SIM and CUDA host extensions. The CUDA target links the WSL Windows driver through `libcuda.so.1`, compiles the shared operator module for `sm_120` and uses one private context with its default stream. Device operations, module lifetime and event timing stay on the owner thread. The KUDA target retains its own adapter. Every launch is synchronous.
 - The NVIDIA GeForce RTX 5070 Laptop GPU reported compute capability 12.0, driver 610.74, 8,151 MiB and CUDA 13.3. The [smoke check](kudapool/backend.py) verified both aligned and odd-sized FP32 vectors, zero-fill, H2D, D2D, D2H and a real framework launch. Both targets produced 131,073 exact FP32 matches each. The negative tests rejected a hidden GPU, substituted simulator, missing build, invalid input and non-owner thread calls.
-- Both extensions passed the 23 Python torch and 59 tiny vLLM compatibility tests. All 83 C checks passed in KUDA SIM. Native probe memcheck and initcheck reported zero errors. These tests cover the original hybrid policy and the backend interface. They establish no resident inference, speedup or whole-model memory result.
+- Both extensions passed the 23 Python torch and 59 tiny vLLM compatibility tests. All 83 C checks passed in KUDA SIM. Native probe memcheck and initcheck reported zero errors. These tests cover the original hybrid policy and the backend interface.
+- A fresh clone of [b12efd35](https://github.com/AhanBhatt/KudaPool/commit/b12efd35ae3f54310766b10052ad70b3df002cee) reproduced the [CUDA](kudapool/results/backend/cuda-host.json) and [SIM](kudapool/results/backend/sim.json) results with matching hashes. [Memcheck](kudapool/results/backend/memcheck.txt) reported zero leaked bytes. See the [command transcript](kudapool/results/backend/verification.txt) and [reproduction steps](README.md#verify-the-native-backend). New evidence under `kudapool/results/backend` refers to that executable source commit.
 
-## Next action
+## Next action after this pause
 
-Rebuild the committed source and publish its raw device identity, smoke and sanitizer results. Stop after the two requested milestones.
+Stop here as requested. When work resumes, begin milestone 2 in `PyTorch/libs/torch/src/device_memory.c` and its header. Use the verified owner-thread backend to warm up and release a probe, check for 4,096 MiB plus 512 MiB free, then reserve one fixed arena. Test 256-byte alignment, splitting, coalescing, categories and failure rollback. Keep `cuMemGetInfo` device snapshots separate from the runtime ledger.
+
+No arena, shared-storage residency, paged GPU KV, Qwen inference, serving changes, QEMU validation, comparative profile, report, demo or v1 release is claimed at this checkpoint.

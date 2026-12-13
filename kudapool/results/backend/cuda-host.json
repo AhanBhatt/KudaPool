@@ -1,0 +1,87 @@
+{
+  "passed": true,
+  "identity": {
+    "project_commit": "b12efd35ae3f54310766b10052ad70b3df002cee",
+    "backend": "cuda-host",
+    "device": "NVIDIA GeForce RTX 5070 Laptop GPU",
+    "compute_capability": [
+      12,
+      0
+    ],
+    "driver_api_version": 13030,
+    "toolkit_version": 13030,
+    "module": "/home/bhatt/kudapool-build/cuda-host/ops.cubin",
+    "device_free_bytes": 7336886272,
+    "device_total_bytes": 8546484224,
+    "completed_launches": 0,
+    "nvidia_driver": "610.74",
+    "driver_library": "/usr/lib/wsl/drivers/nvgbi.inf_amd64_a75c9964b9a4167f/libcuda.so.1.1",
+    "upstream_commit": "aa3f0950dbe1b706a0bb88994633d80e05d470ce",
+    "module_sha256": "7b7476304a28a15482f34278a40c07ffa6505243755eb394b44a09374145a261",
+    "extensions": {
+      "_torch": {
+        "path": "/home/bhatt/kudapool-build/cuda-host/_torch.so",
+        "sha256": "10508bf58bbd9c86068bf5c4f70421e5a74a2cd67e0a40b707008d109882e05a"
+      },
+      "_vllm": {
+        "path": "/home/bhatt/kudapool-build/cuda-host/_vllm.so",
+        "sha256": "dead2e3cd9b919d3681ab048caab2158dd6c52b79ba991985ac1ceca61e0b901"
+      }
+    },
+    "python": "3.12.3",
+    "system": "Linux",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "links_libcuda": true,
+    "contains_ku_symbols": false
+  },
+  "smoke": {
+    "probes": [
+      {
+        "kernel": "vec_add",
+        "dtype": "float32",
+        "exact_matches": 65536,
+        "grid": 256,
+        "block": 256,
+        "event_ms": 0.5353279709815979,
+        "output_sha256": "7fe78de8adbde31c3f067ea2bf836a784246bab6eb3c277886a1b83a24bbf50a",
+        "first_four": [
+          -63.6875,
+          -63.5,
+          -63.3125,
+          -63.125
+        ],
+        "probe_payload_bytes": 786432,
+        "zero_bytes_checked": 262144,
+        "h2d_bytes": 524288,
+        "d2d_bytes": 524288,
+        "d2h_bytes": 524288
+      },
+      {
+        "kernel": "vec_add",
+        "dtype": "float32",
+        "exact_matches": 65537,
+        "grid": 257,
+        "block": 256,
+        "event_ms": 0.05555199831724167,
+        "output_sha256": "a55ec9ea7e8b9d3877680a35258bb19b4583151f62022e6626edc7940b71b7e9",
+        "first_four": [
+          -63.6875,
+          -63.5,
+          -63.3125,
+          -63.125
+        ],
+        "probe_payload_bytes": 786444,
+        "zero_bytes_checked": 262148,
+        "h2d_bytes": 524296,
+        "d2d_bytes": 524296,
+        "d2h_bytes": 524296
+      }
+    ],
+    "framework_add": [
+      3.0,
+      4.0,
+      -8.0
+    ],
+    "completed_launches": 3
+  }
+}
