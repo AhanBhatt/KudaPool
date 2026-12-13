@@ -1,0 +1,101 @@
+vllm openai server: model=Qwen/Qwen2.5-0.5B-Instruct device=resident listening on 127.0.0.1:18083
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 53702)
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+    self.handle()
+  File "/usr/lib/python3.12/http/server.py", line 436, in handle
+    self.handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 425, in handle_one_request
+    self.wfile.flush() #actually send the response if not already done.
+    ^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/socket.py", line 725, in write
+    return self._sock.send(b)
+           ^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/usr/lib/python3.12/socketserver.py", line 763, in __init__
+    self.finish()
+  File "/usr/lib/python3.12/socketserver.py", line 825, in finish
+    self.wfile.close()
+  File "/usr/lib/python3.12/socket.py", line 725, in write
+    return self._sock.send(b)
+           ^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 53778)
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 53742)
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 53762)
+Traceback (most recent call last):
+Traceback (most recent call last):
+Traceback (most recent call last):
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 53750)
+  File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+    self.handle()
+  File "/usr/lib/python3.12/http/server.py", line 436, in handle
+    self.handle_one_request()
+  File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+    self.handle()
+  File "/usr/lib/python3.12/http/server.py", line 436, in handle
+    self.handle_one_request()
+  File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+    self.handle()
+  File "/usr/lib/python3.12/http/server.py", line 425, in handle_one_request
+    self.wfile.flush() #actually send the response if not already done.
+    ^^^^^^^^^^^^^^^^^^
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/socket.py", line 725, in write
+    return self._sock.send(b)
+           ^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/http/server.py", line 425, in handle_one_request
+    self.wfile.flush() #actually send the response if not already done.
+    ^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/socket.py", line 725, in write
+    return self._sock.send(b)
+           ^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+    self.handle()
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 53810)
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 53826)
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 53832)
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 53798)
+BrokenPipeError: [Errno 32] Broken pipe
+  File "/usr/lib/python3.12/http/server.py", line 436, in handle
+    self.handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 425, in handle_one_request
+    self.wfile.flush() #actually send the response if not already done.
+    ^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/http/server.py", line 436, in handle
+    self.handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 425, in handle_one_request
+    self.wfile.flush() #actually send the response if not already done.
+    ^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+  File "/usr/lib/python3.12/socket.py", line 725, in write
+    return self._sock.send(b)
+           ^^^^^^^^^^^^^^^^^^
+Fatal Python error: _enter_buffered_busy: could not acquire lock for <_io.BufferedWriter name='<stderr>'> at interpreter shutdown, possibly due to daemon threads
+Python runtime state: finalizing (tstate=0x0000000000ba7748)
+
+Current thread 0x0000771684aba080 (most recent call first):
+  <no Python frame>
+
+Extension modules: _torch, _vllm, markupsafe._speedups (total: 3)

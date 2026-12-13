@@ -7,6 +7,7 @@ anything unsupported is rejected honestly rather than silently ignored.
 """
 
 from ...sampling_params import SamplingParams
+from math import isfinite
 
 
 class ApiError(Exception):
@@ -28,6 +29,8 @@ def _num(body, key, default, lo=None, hi=None):
         return default
     if not isinstance(v, (int, float)) or isinstance(v, bool):
         raise ApiError("%s must be a number" % key)
+    if isinstance(v, float) and not isfinite(v):
+        raise ApiError("%s must be finite" % key)
     if lo is not None and v < lo:
         raise ApiError("%s must be >= %s" % (key, lo))
     if hi is not None and v > hi:
@@ -61,11 +64,13 @@ def sampling_params(body):
             n=_int(body, "n", 1, lo=1),
             temperature=_num(body, "temperature", 1.0, lo=0.0),
             top_p=_num(body, "top_p", 1.0, lo=0.0, hi=1.0),
+            top_k=_int(body, "top_k", 0, lo=0),
             max_tokens=_int(body, "max_tokens", 16, lo=1),
             stop=stop,
             seed=body.get("seed"),
             presence_penalty=_num(body, "presence_penalty", 0.0),
             frequency_penalty=_num(body, "frequency_penalty", 0.0),
+            repetition_penalty=_num(body, "repetition_penalty", 1.0, lo=0.0),
             ignore_eos=bool(body.get("ignore_eos", False)),
         )
     except (TypeError, ValueError) as e:

@@ -15,19 +15,30 @@ scheduler and interleave their decode tokens.
 """
 
 import argparse
+import itertools
 import json
 import socket
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from queue import Empty
+from types import SimpleNamespace
 
 from ... import LLM
+from ...engine.llm_engine import QueueFull
 from . import protocol
 
 _llm = None
 _mu = threading.Lock()
 _model_id = "vllm"
 _created = 0
+_worker = None
+_request_ids = itertools.count()
+_resident_fields = frozenset({
+    "model", "prompt", "messages", "stream", "n", "temperature", "top_p",
+    "top_k", "max_tokens", "stop", "seed", "presence_penalty",
+    "frequency_penalty", "repetition_penalty", "ignore_eos",
+})
 
 
 class _HTTPServer(ThreadingHTTPServer):
@@ -40,6 +51,8 @@ class _HTTPServer(ThreadingHTTPServer):
     it back.  On a full libc this is equivalent to the stdlib behavior.
     """
 
+    request_queue_size = 128
+
     def server_bind(self):
         if self.allow_reuse_address:
             self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -49,13 +62,30 @@ class _HTTPServer(ThreadingHTTPServer):
         self.server_port = port
 
 
-def _drive(rid, on_step=None):
+def _drive(rid, on_step=None, output=None, disconnected=None):
     """Step the shared engine until rid finishes; return its RequestOutput.
 
     on_step(out) (SSE only) is invoked outside the lock with the cumulative
     output after each step; raising from it aborts the request (client
     disconnect).  Returns None if the request was aborted elsewhere.
     """
+    if output is not None:
+        while True:
+            try:
+                out = output.get(timeout=0.25)
+            except Empty:
+                if disconnected is not None and disconnected():
+                    _worker.abort_request(rid)
+                    return None
+                continue
+            if isinstance(out, Exception):
+                raise RuntimeError("resident engine request failed") from out
+            if out is None:
+                return None
+            if on_step is not None:
+                on_step(out)
+            if out.finished:
+                return out
     eng = _llm.llm_engine
     while True:
         with _mu:
@@ -123,10 +153,22 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(b"data: [DONE]\n\n")
         self.wfile.flush()
 
+    def _disconnected(self):
+        # Used only by the native worker path. A readable socket with
+        # no byte to peek means the peer disconnected while waiting.
+        try:
+            return not self.connection.recv(1, socket.MSG_PEEK | socket.MSG_DONTWAIT)
+        except BlockingIOError:
+            return False
+        except OSError:
+            return True
+
     # -- routes -------------------------------------------------------------
     def do_GET(self):
         if self.path == "/v1/models":
             self._json(protocol.model_list(_model_id, _created))
+        elif self.path == "/kudapool/status" and _worker is not None:
+            self._json(_worker.stats())
         else:
             self._error(protocol.ApiError("unknown route %s" % self.path,
                                           404, "invalid_request_error"))
@@ -143,6 +185,13 @@ class Handler(BaseHTTPRequestHandler):
     def _completion(self, chat):
         try:
             body = self._read_body()
+            if _worker is not None:
+                if body.get("model", _model_id) != _model_id:
+                    raise protocol.ApiError("unknown model", 404, "invalid_request_error")
+                if body.keys() - _resident_fields:
+                    raise protocol.ApiError("unsupported resident fields %s" %
+                                            sorted(body.keys() - _resident_fields))
+                body.setdefault("temperature", 0)
             params = protocol.sampling_params(body)
             if chat:
                 msgs = protocol.chat_messages(body)
@@ -152,21 +201,35 @@ class Handler(BaseHTTPRequestHandler):
             ids = _llm.tokenizer.encode(
                 prompt, add_bos=_llm.tokenizer.bos_id is not None)
             stream = bool(body.get("stream", False))
-            rid = ("chatcmpl-%d" if chat else "cmpl-%d") % int(time.time() * 1000)
-            with _mu:
-                _llm.llm_engine.add_request(rid, ids, params,
-                                            prompt_text=prompt)
+            rid = ("chatcmpl-%d-%d" if chat else "cmpl-%d-%d") % (
+                int(time.time() * 1000), next(_request_ids))
+            output = None
+            if _worker is not None:
+                output = _worker.submit(rid, ids, params, prompt)
+            else:
+                with _mu:
+                    _llm.llm_engine.add_request(rid, ids, params, prompt_text=prompt)
         except protocol.ApiError as e:
             self._error(e)
             return
         except ValueError as e:
             self._error(protocol.ApiError(str(e)))
             return
+        except QueueFull as e:
+            self._error(protocol.ApiError(str(e), 429, "rate_limit_error"))
+            return
+        except RuntimeError as e:
+            self._error(protocol.ApiError(str(e), 503, "server_error"))
+            return
 
         if stream:
-            self._stream(chat, rid, ids)
+            self._stream(chat, rid, ids, output)
         else:
-            out = _drive(rid)
+            try:
+                out = _drive(rid, output=output, disconnected=self._disconnected)
+            except RuntimeError as e:
+                self._error(protocol.ApiError(str(e), 503, "server_error"))
+                return
             if out is None:
                 self._error(protocol.ApiError("request aborted", 500))
                 return
@@ -178,20 +241,17 @@ class Handler(BaseHTTPRequestHandler):
                                                     ids, out.outputs)
             self._json(resp)
 
-    def _stream(self, chat, rid, ids):
-        self._sse_open()
+    def _stream(self, chat, rid, ids, output=None):
         sent = {}
-        state = {"fin": None}
-        if chat:
-            self._sse(protocol.chat_chunk(rid, _model_id, _created, 0,
-                                          {"role": "assistant", "content": ""},
-                                          None))
 
         def on_step(out):
             for c in out.outputs:
                 prev = sent.get(c.index, 0)
-                delta = c.text[prev:]
-                sent[c.index] = len(c.text)
+                text = c.text
+                if output is not None and c.finish_reason is None:
+                    text = text.rstrip("\ufffd")
+                delta = text[prev:]
+                sent[c.index] = len(text)
                 if not delta and c.finish_reason is None:
                     continue
                 if chat:
@@ -203,16 +263,46 @@ class Handler(BaseHTTPRequestHandler):
                     self._sse(protocol.completion_chunk(
                         rid, _model_id, _created, c.index, delta,
                         c.finish_reason))
-                if c.finish_reason is not None:
-                    state["fin"] = c.finish_reason
-
         try:
-            _drive(rid, on_step)
-        except (BrokenPipeError, ConnectionResetError, OSError):
-            with _mu:
-                _llm.llm_engine.abort_request(rid)
+            self._sse_open()
+            if chat:
+                self._sse(protocol.chat_chunk(rid, _model_id, _created, 0,
+                                              {"role": "assistant", "content": ""}, None))
+            try:
+                out = _drive(rid, on_step, output, self._disconnected)
+            except RuntimeError as e:
+                self._sse(protocol.ApiError(str(e), 503, "server_error").body())
+                self._sse_done()
+                return
+            if out is not None:
+                self._sse_done()
+        except OSError:
+            if _worker is not None:
+                _worker.abort_request(rid)
+            else:
+                with _mu:
+                    _llm.llm_engine.abort_request(rid)
             return
-        self._sse_done()
+
+
+def serve_resident(make_engine, host, port, model_id):
+    """Use the same HTTP protocol with a single resident engine owner."""
+    global _llm, _model_id, _created, _worker
+    from ...engine.worker import EngineWorker
+
+    _worker = EngineWorker(make_engine)
+    _llm = SimpleNamespace(tokenizer=_worker.tokenizer)
+    _model_id, _created = model_id, int(time.time())
+    try:
+        with _HTTPServer((host, port), Handler) as srv:
+            print(f"vllm openai server: model={model_id} device=resident listening on {host}:{port}", flush=True)
+            srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        _worker.close()
+        _worker = None
+    return 0
 
 
 def main(argv=None):

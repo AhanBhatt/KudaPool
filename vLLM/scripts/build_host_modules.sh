@@ -30,7 +30,7 @@ build_torch() {
     $CC -x c -std=c99 -Wall -O2 -D_POSIX_C_SOURCE=200809L -DTORCH_HOST_BUILD \
         "-DTORCH_SOURCE_REV=\"$SOURCE_REV\"" -pthread -fPIC $SHARED \
         -I"$PT/include" -I"$PT/libs/torch/src" -I"$PYINC" \
-        "$PT/module/torchmodule.c" "$PT/module/host_device.c" \
+        "$PT/module/torchmodule.c" "$PT/module/host_device.c" "$PT/module/host_resident.c" \
         "$PT/libs/torch/src/tensor.c" "$PT/libs/torch/src/cpu_ops.c" \
         "$PT/libs/torch/src/kuda_dev.c" "$PT/libs/torch/src/dispatch.c" \
         "$PT/libs/torch/src/quant.c" "$PT/libs/torch/src/device_memory.c" \

@@ -161,10 +161,14 @@ def _st_to_f32(dtype, raw):
         return array.array("f", (v for (v,) in
                                  struct.iter_unpack("<e", raw))).tobytes()
     if dtype == "BF16":
-        out = array.array("f")
-        for (h,) in struct.iter_unpack("<H", raw):
-            out.append(struct.unpack("<f", struct.pack("<I", h << 16))[0])
-        return out.tobytes()
+        if len(raw) % 2:
+            raise ValueError("incomplete BF16 value")
+        # A BF16 value is the upper half of the identical FP32 bit pattern.
+        # Interleave the little-endian bytes in bulk, including signed zero.
+        out = bytearray(len(raw) * 2)
+        out[2::4] = raw[::2]
+        out[3::4] = raw[1::2]
+        return bytes(out)
     raise ValueError("unsupported safetensors dtype %r (F32/F16/BF16)"
                      % dtype)
 
@@ -178,6 +182,9 @@ def load_safetensors(path):
     for name, info in header.items():
         if name == "__metadata__":
             continue
+        name = name.removeprefix("model.")
+        if name in weights:
+            raise ValueError("duplicate canonical safetensors weight %r" % name)
         start, end = info["data_offsets"]
         raw = _st_to_f32(info["dtype"], data[start:end])
         weights[name] = torch.frombuffer(raw, torch.float32) \

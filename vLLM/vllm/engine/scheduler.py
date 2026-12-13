@@ -36,6 +36,7 @@ class Scheduler:
         self.cfg = sched_cfg
         self.waiting = deque()
         self.running = []
+        self.last_preemptions = []
 
     def add_sequence(self, seq):
         self.waiting.append(seq)
@@ -47,6 +48,8 @@ class Scheduler:
         """Recompute preemption: free blocks, re-prefill prompt+output."""
         self.running.remove(victim)
         self.bm.free(victim)
+        victim.recompute_until = max(victim.recompute_until, victim.num_computed_tokens)
+        self.last_preemptions.append(victim.request_id)
         victim.prefill_len = len(victim.tokens)
         victim.num_computed_tokens = 0
         victim.status = WAITING
@@ -62,6 +65,7 @@ class Scheduler:
                               slots, True)
 
     def schedule(self):
+        self.last_preemptions = []
         budget = self.cfg.max_num_batched_tokens
         entries = []
 
@@ -89,6 +93,12 @@ class Scheduler:
                 hit = self.bm.allocate_prompt(seq, seq.prompt_len)
                 # the last prompt token must always be computed: its
                 # logits produce the first sample
+                if hit == seq.prompt_len:
+                    try:
+                        self.bm.make_private(seq, (hit - 1) // self.bm.block_size)
+                    except BaseException:
+                        self.bm.free(seq)
+                        raise
                 seq.num_computed_tokens = min(hit, seq.prompt_len - 1)
             remaining = seq.prompt_len - seq.num_computed_tokens
             self.waiting.popleft()

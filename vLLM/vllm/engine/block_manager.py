@@ -111,7 +111,7 @@ class BlockManager:
             chunk = tokens[i * bs:(i + 1) * bs]
             h = self._block_hash(parent, chunk) if len(chunk) == bs else None
             bid = None
-            if self.enable_prefix_caching and h is not None:
+            if self.enable_prefix_caching and hits_unbroken and h is not None:
                 cand = self.cached.get(h)
                 # live cached blocks only: registration happens after
                 # compute, so ref_count > 0 implies valid K/V contents
@@ -156,20 +156,27 @@ class BlockManager:
                     raise RuntimeError("append_slots: block pool exhausted")
                 seq.block_table.append(bid)
             else:
-                bid = seq.block_table[-1]
-                b = self.blocks[bid]
-                if b.ref_count > 1:
-                    if self.copy_block is None:
-                        raise RuntimeError("COW requires a copy_block hook")
-                    nb = self._alloc_one()
-                    if nb is None:
-                        raise RuntimeError("append_slots: COW exhausted")
-                    self.copy_block(bid, nb)
-                    self._decref(bid)
-                    seq.block_table[-1] = nb
-                    bid = nb
+                bid = self.make_private(seq, pos // bs)
             slots.append((bid, pos % bs))
         return slots
+
+    def make_private(self, seq, index):
+        bid = seq.block_table[index]
+        if self.blocks[bid].ref_count == 1:
+            return bid
+        if self.copy_block is None:
+            raise RuntimeError("COW requires a copy_block hook")
+        dst = self._alloc_one()
+        if dst is None:
+            raise RuntimeError("COW exhausted")
+        try:
+            self.copy_block(bid, dst)
+        except BaseException:
+            self._decref(dst)
+            raise
+        self._decref(bid)
+        seq.block_table[index] = dst
+        return dst
 
     # -- sharing / teardown --------------------------------------------------
 

@@ -105,13 +105,19 @@ def make_plan(cfg, model_directory):
         if type(cfg[name]) is not int or not minimum <= cfg[name] <= maximum:
             raise ValueError(f"{name} must be between {minimum} and {maximum}")
     rows, batch = cfg["max_token_rows_per_step"], cfg["max_active_requests"]
-    ctx, page = cfg["context_tokens"], cfg["page_tokens"]
     if rows < cfg["prefill_tokens_per_step"] + batch:
         raise ValueError("Workspace rows must cover prefill plus one decode row per active request")
     model = json.loads((model_directory / "config.json").read_text(encoding="utf-8"))
     if (model["model_type"] != "qwen2" or not model["tie_word_embeddings"] or
         model["use_sliding_window"] or model["hidden_act"] != "silu"):
         raise ValueError("Unsupported Qwen model configuration")
+    return layout_plan(cfg, model, checkpoint_census(model_directory, model))
+
+
+def layout_plan(cfg, model, weight_sizes):
+    """Size the same workspace and page layout for the real and tiny models."""
+    rows, batch = cfg["max_token_rows_per_step"], cfg["max_active_requests"]
+    ctx, page = cfg["context_tokens"], cfg["page_tokens"]
     e, v, ff = (model[name] for name in ("hidden_size", "vocab_size", "intermediate_size"))
     h, hk = model["num_attention_heads"], model["num_key_value_heads"]
     if e % h or h % hk or e // h % 2:
@@ -119,8 +125,6 @@ def make_plan(cfg, model_directory):
     hd = e // h
     kv_token_bytes = 2 * model["num_hidden_layers"] * hk * hd * 4
     kv_page_bytes = kv_token_bytes * page
-
-    weight_sizes = checkpoint_census(model_directory, model)
     weights_payload = sum(weight_sizes.values())
     weights_aligned = sum(align(size) for size in weight_sizes.values())
     workspace_required, workspace_regions = packed_layout({
@@ -158,7 +162,7 @@ def make_plan(cfg, model_directory):
             "unique_storages": len(weight_sizes), "unique_fp32_bytes": weights_payload,
             "aligned_bytes": weights_aligned, "alignment_bytes": weights_aligned - weights_payload,
             "embedding_bytes": weight_sizes["embed_tokens.weight"],
-            "tied": {"lm_head.weight": "embed_tokens.weight"},
+            "tied": {} if "lm_head.weight" in weight_sizes else {"lm_head.weight": "embed_tokens.weight"},
         },
         "kv": {"reserved_bytes": caps["kv"], "bytes_per_token": kv_token_bytes,
                "bytes_per_page": kv_page_bytes, "pages": pages, "token_slots": pages * page,

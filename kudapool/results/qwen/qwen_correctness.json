@@ -1,0 +1,252 @@
+{
+  "identity": {
+    "project_commit": "a979ba13ea3d06160d12f76df3f88a756386f190",
+    "backend": "cuda-host",
+    "device": "NVIDIA GeForce RTX 5070 Laptop GPU",
+    "compute_capability": [
+      12,
+      0
+    ],
+    "driver_api_version": 13030,
+    "toolkit_version": 13030,
+    "module": "/home/bhatt/kudapool-build/cuda-host/ops.cubin",
+    "device_free_bytes": 7336886272,
+    "device_total_bytes": 8546484224,
+    "completed_launches": 0,
+    "nvidia_driver": "610.74",
+    "driver_library": "/usr/lib/wsl/drivers/nvgbi.inf_amd64_a75c9964b9a4167f/libcuda.so.1.1",
+    "upstream_commit": "aa3f0950dbe1b706a0bb88994633d80e05d470ce",
+    "module_sha256": "75bedc0cc9f442c8b74383c5001cd1fba83f8e23b4d736988d104a7b69d859bf",
+    "extensions": {
+      "_torch": {
+        "path": "/home/bhatt/kudapool-build/cuda-host/_torch.so",
+        "sha256": "f93561c3b65b15728ce38a213945359393174b3781e1bc7f6ce7753484b35149"
+      },
+      "_vllm": {
+        "path": "/home/bhatt/kudapool-build/cuda-host/_vllm.so",
+        "sha256": "dead2e3cd9b919d3681ab048caab2158dd6c52b79ba991985ac1ceca61e0b901"
+      }
+    },
+    "python": "3.12.3",
+    "system": "Linux",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "links_libcuda": true,
+    "contains_ku_symbols": false
+  },
+  "prompts": 32,
+  "device": "cuda-host",
+  "logits_checked": 512,
+  "relative_l2_max": 7.046731129094714e-06,
+  "max_abs": 0.00010514259338378906,
+  "top1_agreement": 512,
+  "startup": {
+    "device_free_before_reserve": 7336886272,
+    "device_total_bytes": 8546484224,
+    "released_probe_bytes": 12
+  },
+  "load_stats": {
+    "arena_reserved_bytes": 4294967296,
+    "live_payload_bytes": 2731105792,
+    "live_aligned_bytes": 2731105792,
+    "free_bytes": 1563861504,
+    "largest_free_span_bytes": 1563861504,
+    "peak_live_bytes": 2731105792,
+    "logical_kv_used_bytes": 0,
+    "kv_reserved_bytes": 201326592,
+    "suballocation_count": 293,
+    "device_allocation_count": 1,
+    "rejected_allocation_count": 0,
+    "cpu_fallback_count": 0,
+    "bytes_by_category": {
+      "weights": 1976131072,
+      "kv": 201326592,
+      "workspace": 536870912,
+      "metadata": 16777216,
+      "alignment": 0
+    },
+    "h2d_bytes": {
+      "weights": 1976131072,
+      "kv": 0,
+      "workspace": 0,
+      "metadata": 524288,
+      "alignment": 0
+    },
+    "d2h_bytes": {
+      "weights": 0,
+      "kv": 0,
+      "workspace": 0,
+      "metadata": 0,
+      "alignment": 0
+    },
+    "d2d_bytes": {
+      "weights": 0,
+      "kv": 0,
+      "workspace": 0,
+      "metadata": 0,
+      "alignment": 0
+    },
+    "h2d_calls": {
+      "weights": 290,
+      "kv": 0,
+      "workspace": 0,
+      "metadata": 2,
+      "alignment": 0
+    },
+    "d2h_calls": {
+      "weights": 0,
+      "kv": 0,
+      "workspace": 0,
+      "metadata": 0,
+      "alignment": 0
+    },
+    "d2d_calls": {
+      "weights": 0,
+      "kv": 0,
+      "workspace": 0,
+      "metadata": 0,
+      "alignment": 0
+    }
+  },
+  "cold_load_ns": 3246783498,
+  "greedy_checks": [
+    {
+      "id": "dolly-3610",
+      "cuda_sample": 438,
+      "expected": 438,
+      "transfer": {
+        "rows": 128,
+        "entries": 1,
+        "cuda_event_ms": 38.04243197245523,
+        "host_elapsed_ns": 45729037,
+        "memory_before": {
+          "arena_reserved_bytes": 4294967296,
+          "live_payload_bytes": 2731105792,
+          "live_aligned_bytes": 2731105792,
+          "free_bytes": 1563861504,
+          "largest_free_span_bytes": 1563861504,
+          "peak_live_bytes": 2731105792,
+          "logical_kv_used_bytes": 0,
+          "kv_reserved_bytes": 201326592,
+          "suballocation_count": 293,
+          "device_allocation_count": 1,
+          "rejected_allocation_count": 0,
+          "cpu_fallback_count": 0,
+          "bytes_by_category": {
+            "weights": 1976131072,
+            "kv": 201326592,
+            "workspace": 536870912,
+            "metadata": 16777216,
+            "alignment": 0
+          },
+          "h2d_bytes": {
+            "weights": 1976131072,
+            "kv": 0,
+            "workspace": 0,
+            "metadata": 534832,
+            "alignment": 0
+          },
+          "d2h_bytes": {
+            "weights": 0,
+            "kv": 0,
+            "workspace": 9723904,
+            "metadata": 0,
+            "alignment": 0
+          },
+          "d2d_bytes": {
+            "weights": 0,
+            "kv": 0,
+            "workspace": 0,
+            "metadata": 0,
+            "alignment": 0
+          },
+          "h2d_calls": {
+            "weights": 290,
+            "kv": 0,
+            "workspace": 0,
+            "metadata": 98,
+            "alignment": 0
+          },
+          "d2h_calls": {
+            "weights": 0,
+            "kv": 0,
+            "workspace": 16,
+            "metadata": 0,
+            "alignment": 0
+          },
+          "d2d_calls": {
+            "weights": 0,
+            "kv": 0,
+            "workspace": 0,
+            "metadata": 0,
+            "alignment": 0
+          }
+        },
+        "memory_after": {
+          "arena_reserved_bytes": 4294967296,
+          "live_payload_bytes": 2731105792,
+          "live_aligned_bytes": 2731105792,
+          "free_bytes": 1563861504,
+          "largest_free_span_bytes": 1563861504,
+          "peak_live_bytes": 2731105792,
+          "logical_kv_used_bytes": 0,
+          "kv_reserved_bytes": 201326592,
+          "suballocation_count": 293,
+          "device_allocation_count": 1,
+          "rejected_allocation_count": 0,
+          "cpu_fallback_count": 0,
+          "bytes_by_category": {
+            "weights": 1976131072,
+            "kv": 201326592,
+            "workspace": 536870912,
+            "metadata": 16777216,
+            "alignment": 0
+          },
+          "h2d_bytes": {
+            "weights": 1976131072,
+            "kv": 0,
+            "workspace": 0,
+            "metadata": 537396,
+            "alignment": 0
+          },
+          "d2h_bytes": {
+            "weights": 0,
+            "kv": 0,
+            "workspace": 9723904,
+            "metadata": 4,
+            "alignment": 0
+          },
+          "d2d_bytes": {
+            "weights": 0,
+            "kv": 0,
+            "workspace": 0,
+            "metadata": 0,
+            "alignment": 0
+          },
+          "h2d_calls": {
+            "weights": 290,
+            "kv": 0,
+            "workspace": 0,
+            "metadata": 104,
+            "alignment": 0
+          },
+          "d2h_calls": {
+            "weights": 0,
+            "kv": 0,
+            "workspace": 16,
+            "metadata": 1,
+            "alignment": 0
+          },
+          "d2d_calls": {
+            "weights": 0,
+            "kv": 0,
+            "workspace": 0,
+            "metadata": 0,
+            "alignment": 0
+          }
+        }
+      }
+    }
+  ],
+  "reference_sha256": "1e9fccb71a6e22a9f0a40d713ffd817921f042c34a1e588f7cafcec0a8820a91",
+  "passed": true
+}

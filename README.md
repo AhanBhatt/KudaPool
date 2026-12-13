@@ -7,8 +7,9 @@ history of [EwokOS projects](https://github.com/MisaZhu/ewokos.projects/tree/aa3
 
 The project covers [the original tests and inherited failures](kudapool/BASELINE.md),
 asset verification, a native CUDA backend, a fixed device-memory arena and
-shared tensor storage. The resident Qwen forward path, comparative benchmarks
-and release remain future work.
+shared tensor storage. Qwen2.5-0.5B-Instruct runs through the resident
+decoder on the RTX 5070. Comparative benchmarks and the release remain
+in progress.
 See [PROJECT_STATE.md](PROJECT_STATE.md) for the current checkpoint.
 
 ## Verify the device-memory arena
@@ -166,6 +167,29 @@ workspace and metadata offsets, KV pages and the required reservation. Use
 `--arena-mib` and `--kv-mib` to evaluate the specified budget variants.
 Its acceptance result covers static capacity. Each live arena still needs
 the backend's post-warmup headroom check. [Verified plan variants](kudapool/results/plan)
+
+## Run Qwen inference
+
+```bash
+bash kudapool/scripts/setup-serving.sh
+bash vLLM/scripts/build_host_modules.sh cuda-host
+~/kudapool-build/venvs/runtime/bin/python -m kudapool serve --port 8080
+```
+
+The OpenAI-compatible server exposes `/v1/models`, `/v1/chat/completions`
+and `/v1/completions`. It defaults to localhost and greedy FP32 generation.
+The native engine runs on one owner thread and serves up to four active
+requests with 64 waiting. The runtime handles EOS from the pinned Qwen
+generation configuration and reclaims pages when clients disconnect.
+Unsupported sampling and requests exceeding the context or KV pool
+return explicit errors.
+
+The [Qwen correctness run](kudapool/results/qwen/qwen_correctness.json)
+compared 512 logit vectors against the locked CPU reference. The two-layer
+fixture uses the independent upstream Python oracle. Run it on both backends
+with `bash kudapool/scripts/check-operators.sh`. Use
+`python -m kudapool.http_smoke --output DIR` in the runtime environment
+to exercise the HTTP integration. [Recorded HTTP smoke results](kudapool/results/http/http_smoke.json)
 
 ## Upstream project overview
 

@@ -11,6 +11,10 @@ from .scheduler import Scheduler
 from .sequence import Sequence, RUNNING
 
 
+class QueueFull(RuntimeError):
+    """The engine cannot admit another waiting request."""
+
+
 class _Request:
     def __init__(self, request_id, prompt_text, prompt_ids, params):
         self.request_id = request_id
@@ -25,6 +29,7 @@ class LLMEngine:
 
     def __init__(self, model, tokenizer, cache_cfg, sched_cfg):
         self.model = model
+        self.resident = getattr(model, "is_resident", False)
         self.tokenizer = tokenizer
         num_blocks = cache_cfg.resolve_num_blocks(model.cfg)
         model.init_kv(num_blocks, cache_cfg.block_size)
@@ -36,6 +41,7 @@ class LLMEngine:
         self.scheduler = Scheduler(self.block_manager, sched_cfg)
         self.requests = {}
         self._next_seq_id = 0
+        self.last_schedule = []
 
     # -- request intake ------------------------------------------------------
 
@@ -44,6 +50,20 @@ class LLMEngine:
             raise ValueError("duplicate request id %r" % request_id)
         if not prompt_ids:
             raise ValueError("empty prompt")
+        if self.resident:
+            if (params.n != 1 or params.temperature != 0 or params.top_p != 1 or
+                    params.top_k != 0 or params.presence_penalty != 0 or
+                    params.frequency_penalty != 0 or params.repetition_penalty != 1 or
+                    any(params.stop)):
+                raise ValueError("resident mode supports greedy n=1 without stop strings or penalties")
+            if any(type(token) is not int or not 0 <= token < self.model.cfg.n_vocab
+                   for token in prompt_ids):
+                raise ValueError("input contains an invalid token ID")
+            if len(prompt_ids) + params.max_tokens > min(self.model.cfg.ctx_len, self.cache_capacity):
+                raise ValueError("prompt plus requested generation exceeds context or KV capacity")
+        limit = self.scheduler.cfg.max_queued_requests
+        if limit is not None and len(self.scheduler.waiting) >= limit:
+            raise QueueFull("waiting request limit reached")
         if len(prompt_ids) > self.model.cfg.ctx_len:
             raise ValueError("prompt longer than model context")
         if len(prompt_ids) > self.cache_capacity:
@@ -68,6 +88,8 @@ class LLMEngine:
         for seq in req.seqs:
             if not seq.is_finished():
                 self.scheduler.finish(seq, "abort")
+        if self.resident:
+            self.model.set_live_pages(self.block_manager.num_used)
 
     def has_unfinished_requests(self):
         return self.scheduler.has_unfinished()
@@ -76,25 +98,38 @@ class LLMEngine:
 
     def step(self):
         entries = self.scheduler.schedule()
+        self.last_schedule = [
+            {"request_id": e.seq.request_id, "stage": "prefill" if e.is_prefill else "decode",
+             "tokens": len(e.token_ids), "position": e.positions[0],
+             "pages": list(e.seq.block_table)}
+            for e in entries
+        ]
         if not entries:
             if self.scheduler.has_unfinished():
                 raise RuntimeError("scheduler stalled: requests pending "
                                    "but nothing schedulable")
             return []
-        logits = self.model.execute(entries)
+        if self.resident:
+            self.model.set_live_pages(self.block_manager.num_used)
+            greedy = self.model.execute_greedy(entries)
+        else:
+            logits = self.model.execute(entries)
         touched = {}
         for i, e in enumerate(entries):
             seq = e.seq
+            seq.recomputed_tokens += sum(pos < seq.recompute_until for pos in e.positions)
             seq.num_computed_tokens += len(e.token_ids)
             self.block_manager.cache_full_blocks(seq)
             if seq.num_computed_tokens < seq.prompt_len:
                 continue        # chunked prefill still in flight
-            tok = sample(logits.select(0, i), seq)
+            tok = greedy[i] if self.resident else sample(logits.select(0, i), seq)
             seq.tokens.append(tok)
             req = self.requests[seq.request_id]
             touched[seq.request_id] = req
             self._maybe_fork(req, seq)
             self._check_finish(req, seq)
+        if self.resident:
+            self.model.set_live_pages(self.block_manager.num_used)
         return [self._output(req) for req in touched.values()]
 
     def _maybe_fork(self, req, seq):
@@ -119,8 +154,7 @@ class LLMEngine:
         out_ids = seq.output_ids
         reason = None
         tok = out_ids[-1]
-        if self.tokenizer.eos_id is not None and tok == self.tokenizer.eos_id \
-                and not p.ignore_eos:
+        if self._is_eos(tok) and not p.ignore_eos:
             reason = "stop"
         elif len(out_ids) >= p.max_tokens:
             reason = "length"
@@ -136,6 +170,10 @@ class LLMEngine:
         if reason is not None:
             self.scheduler.finish(seq, reason)
 
+    def _is_eos(self, token):
+        return (token in self.model.eos_ids if self.resident and self.model.eos_ids is not None
+                else self.tokenizer.eos_id is not None and token == self.tokenizer.eos_id)
+
     def _completion(self, seq):
         p = seq.params
         out_ids = seq.output_ids
@@ -147,8 +185,7 @@ class LLMEngine:
                 if idx >= 0:
                     cut = min(cut, idx)
             text = text[:cut]
-        if seq.finish_reason == "stop" and self.tokenizer.eos_id is not None \
-                and out_ids and out_ids[-1] == self.tokenizer.eos_id:
+        if seq.finish_reason == "stop" and out_ids and self._is_eos(out_ids[-1]):
             text = self.tokenizer.decode(out_ids[:-1])
         return CompletionOutput(seq.index, text, out_ids, seq.finish_reason)
 

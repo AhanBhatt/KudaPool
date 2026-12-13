@@ -1,0 +1,37 @@
+{
+  "passed": true,
+  "identity": {
+    "project_commit": "a979ba13ea3d06160d12f76df3f88a756386f190",
+    "backend": "cuda-host",
+    "device": "NVIDIA GeForce RTX 5070 Laptop GPU",
+    "compute_capability": [
+      12,
+      0
+    ],
+    "driver_api_version": 13030,
+    "toolkit_version": 13030,
+    "module": "/home/bhatt/kudapool-build/cuda-host/ops.cubin",
+    "device_free_bytes": 7336886272,
+    "device_total_bytes": 8546484224,
+    "completed_launches": 0,
+    "nvidia_driver": "610.74",
+    "driver_library": "/usr/lib/wsl/drivers/nvgbi.inf_amd64_a75c9964b9a4167f/libcuda.so.1.1",
+    "upstream_commit": "aa3f0950dbe1b706a0bb88994633d80e05d470ce",
+    "module_sha256": "75bedc0cc9f442c8b74383c5001cd1fba83f8e23b4d736988d104a7b69d859bf",
+    "extensions": {
+      "_torch": {
+        "path": "/home/bhatt/kudapool-build/cuda-host/_torch.so",
+        "sha256": "f93561c3b65b15728ce38a213945359393174b3781e1bc7f6ce7753484b35149"
+      },
+      "_vllm": {
+        "path": "/home/bhatt/kudapool-build/cuda-host/_vllm.so",
+        "sha256": "dead2e3cd9b919d3681ab048caab2158dd6c52b79ba991985ac1ceca61e0b901"
+      }
+    },
+    "python": "3.12.3",
+    "system": "Linux",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "links_libcuda": true,
+    "contains_ku_symbols": false
+  }
+}

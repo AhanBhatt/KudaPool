@@ -13,6 +13,9 @@
 #include <torch.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef TORCH_HOST_BUILD
+#include "torch_internal.h"
+#endif
 
 /* --- dtype / device objects --------------------------------------------- */
 
@@ -1501,6 +1504,43 @@ static PyObject *f_get_num_threads(PyObject *self, PyObject *unused)
     return PyLong_FromLong(1);
 }
 
+#ifdef TORCH_HOST_BUILD
+static PyObject *f_resident_weight(PyObject *self, PyObject *value)
+{
+    if (!PyObject_TypeCheck(value, &TensorType)) {
+        PyErr_SetString(PyExc_TypeError, "expected a tensor");
+        return NULL;
+    }
+    torch_tensor *tensor = ((TensorObject *)value)->t;
+    size_t bytes = tensor->storage->nbytes;
+    if (tensor->dtype != TORCH_F32 || tensor->offset || !torch_tensor_is_contiguous(tensor) ||
+        (size_t)torch_tensor_numel(tensor) * sizeof(float) != bytes) {
+        PyErr_SetString(PyExc_ValueError, "resident weight requires a whole contiguous FP32 tensor");
+        return NULL;
+    }
+    torch_dptr ignored;
+    if (torch_tensor_device_read(tensor, TORCH_MEM_WEIGHTS, &ignored)) {
+        raise_torch();
+        return NULL;
+    }
+    return Py_BuildValue("(KKK)", (unsigned long long)tensor->storage->allocation_id,
+                          0ULL, (unsigned long long)bytes);
+}
+
+static PyObject *f_resident_drop(PyObject *self, PyObject *value)
+{
+    if (!PyObject_TypeCheck(value, &TensorType)) {
+        PyErr_SetString(PyExc_TypeError, "expected a tensor");
+        return NULL;
+    }
+    if (torch_tensor_device_drop(((TensorObject *)value)->t)) {
+        raise_torch();
+        return NULL;
+    }
+    Py_RETURN_NONE;
+}
+#endif
+
 static PyMethodDef module_methods[] = {
     {"_from_flat", f_from_flat, METH_VARARGS, NULL},
     {"zeros", _PyCFunction_CAST(f_zeros), METH_VARARGS | METH_KEYWORDS, NULL},
@@ -1537,6 +1577,10 @@ static PyMethodDef module_methods[] = {
     {"_kuda_device_name", f_kuda_device_name, METH_NOARGS, NULL},
     {"set_num_threads", f_set_num_threads, METH_VARARGS, NULL},
     {"get_num_threads", f_get_num_threads, METH_NOARGS, NULL},
+#ifdef TORCH_HOST_BUILD
+    {"_resident_weight", f_resident_weight, METH_O, NULL},
+    {"_resident_drop", f_resident_drop, METH_O, NULL},
+#endif
     {NULL, NULL, 0, NULL}
 };
 
@@ -1567,7 +1611,9 @@ PyMODINIT_FUNC PyInit__torch(void)
         return NULL;
 #ifdef TORCH_HOST_BUILD
     extern PyMethodDef torch_host_methods[];
-    if (PyModule_AddFunctions(m, torch_host_methods) != 0) {
+    extern PyMethodDef torch_resident_methods[];
+    if (PyModule_AddFunctions(m, torch_host_methods) != 0 ||
+        PyModule_AddFunctions(m, torch_resident_methods) != 0) {
         Py_DECREF(m);
         return NULL;
     }

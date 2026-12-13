@@ -1,0 +1,161 @@
+{
+  "command": [
+    "/home/bhatt/kudapool-build/venvs/runtime/bin/python",
+    "-m",
+    "kudapool",
+    "serve",
+    "--config",
+    "/mnt/d/Projects/KudaPool/kudapool/configs/qwen05b.json",
+    "--port",
+    "18083"
+  ],
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "tokenization": {
+    "prompt_count": 4,
+    "token_counts": [
+      42,
+      27,
+      40,
+      35
+    ]
+  },
+  "streams": [
+    {
+      "id": "chatcmpl-1797172942288-0",
+      "text": "3",
+      "finish_reason": "stop",
+      "done": true
+    },
+    {
+      "id": "chatcmpl-1797172942294-1",
+      "text": "The translation of \"good morning\" to Spanish is \"buenos d\u00edas\".",
+      "finish_reason": "length",
+      "done": true
+    },
+    {
+      "id": "chatcmpl-1797172942305-2",
+      "text": "D",
+      "finish_reason": "stop",
+      "done": true
+    },
+    {
+      "id": "chatcmpl-1797172942317-3",
+      "text": "The capital of France is Paris.",
+      "finish_reason": "stop",
+      "done": true
+    }
+  ],
+  "invalid": [
+    {
+      "status": 400,
+      "error": {
+        "message": "resident mode supports greedy n=1 without stop strings or penalties",
+        "type": "invalid_request_error",
+        "param": null,
+        "code": null
+      }
+    },
+    {
+      "status": 400,
+      "error": {
+        "message": "resident mode supports greedy n=1 without stop strings or penalties",
+        "type": "invalid_request_error",
+        "param": null,
+        "code": null
+      }
+    },
+    {
+      "status": 400,
+      "error": {
+        "message": "resident mode supports greedy n=1 without stop strings or penalties",
+        "type": "invalid_request_error",
+        "param": null,
+        "code": null
+      }
+    },
+    {
+      "status": 400,
+      "error": {
+        "message": "resident mode supports greedy n=1 without stop strings or penalties",
+        "type": "invalid_request_error",
+        "param": null,
+        "code": null
+      }
+    },
+    {
+      "status": 400,
+      "error": {
+        "message": "prompt plus requested generation exceeds context or KV capacity",
+        "type": "invalid_request_error",
+        "param": null,
+        "code": null
+      }
+    },
+    {
+      "status": 404,
+      "error": {
+        "message": "unknown model",
+        "type": "invalid_request_error",
+        "param": null,
+        "code": null
+      }
+    }
+  ],
+  "disconnect_cleanup": {
+    "before": {
+      "accepted": 4,
+      "completed": 4,
+      "cancelled": 0,
+      "overload": 0,
+      "waiting": 0,
+      "running": 0,
+      "live_requests": 0,
+      "kv_pages_in_use": 0,
+      "healthy": true
+    },
+    "after": {
+      "accepted": 5,
+      "completed": 4,
+      "cancelled": 1,
+      "overload": 0,
+      "waiting": 0,
+      "running": 0,
+      "live_requests": 0,
+      "kv_pages_in_use": 0,
+      "healthy": true
+    }
+  },
+  "overload": {
+    "full": {
+      "accepted": 73,
+      "completed": 4,
+      "cancelled": 1,
+      "overload": 0,
+      "waiting": 64,
+      "running": 4,
+      "live_requests": 68,
+      "kv_pages_in_use": 36,
+      "healthy": true
+    },
+    "response": {
+      "status": 429,
+      "error": {
+        "message": "waiting request limit reached",
+        "type": "rate_limit_error",
+        "param": null,
+        "code": null
+      }
+    },
+    "drained": {
+      "accepted": 73,
+      "completed": 4,
+      "cancelled": 69,
+      "overload": 1,
+      "waiting": 0,
+      "running": 0,
+      "live_requests": 0,
+      "kv_pages_in_use": 0,
+      "healthy": true
+    }
+  }
+}

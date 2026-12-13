@@ -75,8 +75,11 @@ class CacheConfig:
 
 
 class SchedulerConfig:
-    def __init__(self, max_num_seqs=8, max_num_batched_tokens=512):
+    def __init__(self, max_num_seqs=8, max_num_batched_tokens=512, max_queued_requests=None):
         if max_num_seqs <= 0 or max_num_batched_tokens <= 0:
             raise ValueError("scheduler limits must be positive")
         self.max_num_seqs = max_num_seqs
         self.max_num_batched_tokens = max_num_batched_tokens
+        if max_queued_requests is not None and max_queued_requests < 0:
+            raise ValueError("queue limit cannot be negative")
+        self.max_queued_requests = max_queued_requests

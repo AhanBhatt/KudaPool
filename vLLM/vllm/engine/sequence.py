@@ -28,6 +28,8 @@ class Sequence:
         self.index = index            # completion index within the request
         self.status = WAITING
         self.num_computed_tokens = 0
+        self.recompute_until = 0
+        self.recomputed_tokens = 0
         self.block_table = []         # physical block ids, logical order
         self.finish_reason = None
         seed = params.seed

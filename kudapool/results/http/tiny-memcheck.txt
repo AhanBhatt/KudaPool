@@ -1,0 +1,11 @@
+========= COMPUTE-SANITIZER
+test_byte_range_merging (kudapool.tests.test_resident_model.ResidentTiny.test_byte_range_merging) ... ok
+test_engine_generation_limits_and_cancel (kudapool.tests.test_resident_model.ResidentTiny.test_engine_generation_limits_and_cancel) ... ok
+test_neox_prefill_decode_matches_python_oracle (kudapool.tests.test_resident_model.ResidentTiny.test_neox_prefill_decode_matches_python_oracle) ... ok
+test_pair_prefill_decode_matches_python_oracle (kudapool.tests.test_resident_model.ResidentTiny.test_pair_prefill_decode_matches_python_oracle) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 64.515s
+
+OK
+========= ERROR SUMMARY: 0 errors

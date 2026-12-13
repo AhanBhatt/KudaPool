@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "identity": {
+    "project_commit": "a979ba13ea3d06160d12f76df3f88a756386f190",
+    "backend": "sim",
+    "device": "EwokOS KUDA sim (CPU)",
+    "compute_capability": null,
+    "driver_api_version": null,
+    "toolkit_version": null,
+    "module": null,
+    "device_free_bytes": 8589934592,
+    "device_total_bytes": 8589934592,
+    "completed_launches": 0,
+    "upstream_commit": "aa3f0950dbe1b706a0bb88994633d80e05d470ce",
+    "module_sha256": "d5b4ac7a1144c3429e183d9bd6d6ae80c113ac9fed2ee2fcd65b2b2f38eac302",
+    "extensions": {
+      "_torch": {
+        "path": "/home/bhatt/kudapool-build/sim/_torch.so",
+        "sha256": "d5b4ac7a1144c3429e183d9bd6d6ae80c113ac9fed2ee2fcd65b2b2f38eac302"
+      },
+      "_vllm": {
+        "path": "/home/bhatt/kudapool-build/sim/_vllm.so",
+        "sha256": "dead2e3cd9b919d3681ab048caab2158dd6c52b79ba991985ac1ceca61e0b901"
+      }
+    },
+    "python": "3.12.3",
+    "system": "Linux",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "links_libcuda": false,
+    "contains_ku_symbols": true
+  }
+}

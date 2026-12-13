@@ -115,13 +115,23 @@ static int attach(torch_storage *s, torch_mem_category category)
     return 0;
 }
 
-static void detach(torch_storage *s)
+static int detach(torch_storage *s)
 {
-    if (torch_arena_free(s->arena, s->allocation_id) == 0) {
-        s->arena = NULL;
-        s->allocation_id = 0;
-        s->device_ordinal = -1;
-    }
+    if (torch_arena_free(s->arena, s->allocation_id))
+        return -1;
+    s->arena = NULL;
+    s->allocation_id = 0;
+    s->device_ordinal = -1;
+    s->validity &= ~TORCH_DEVICE_VALID;
+    return 0;
+}
+
+int torch_tensor_device_drop(torch_tensor *t)
+{
+    torch_storage *s = t->storage;
+    if (!s->allocation_id)
+        return 0;
+    return torch_storage_host_read(s) ? detach(s) : -1;
 }
 
 int torch_tensor_device_read(const torch_tensor *t, torch_mem_category category,

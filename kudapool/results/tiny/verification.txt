@@ -1,0 +1,104 @@
++ git rev-parse HEAD
+a979ba13ea3d06160d12f76df3f88a756386f190
++ nvcc --version
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2026 NVIDIA Corporation
+Built on Fri_Apr_24_07:22:02_PM_PDT_2026
+Cuda compilation tools, release 13.3, V13.3.33
+Build cuda_13.3.r13.3/compiler.37862127_0
++ nvidia-smi --query-gpu=name,memory.total,compute_cap,driver_version --format=csv
+name, memory.total [MiB], compute_cap, driver_version
+NVIDIA GeForce RTX 5070 Laptop GPU, 8151 MiB, 12.0, 610.74
++ compute-sanitizer --version
+NVIDIA (R) Compute Sanitizer
+Copyright (c) 2020-2026 NVIDIA Corporation
+Version 2026.2.0.0 (build 37800683) (public-release)
++ for backend in sim cuda-host
++ bash vLLM/scripts/build_host_modules.sh sim
+/mnt/d/Projects/KudaPool/kuda/libs/kuda/ops/attention_decode_gqa.cu: In function ‘attention_decode_gqa2’:
+/mnt/d/Projects/KudaPool/kuda/libs/kuda/ops/attention_decode_gqa.cu:512:15: warning: ‘pm’ may be used uninitialized [-Wmaybe-uninitialized]
+  512 |         float M = pm[0];
+      |               ^
+/mnt/d/Projects/KudaPool/kuda/libs/kuda/ops/attention_decode_gqa.cu:475:15: note: ‘pm’ declared here
+  475 |         float pm[8], pl[8], pa[8][GQA_MAX_HD];
+      |               ^~
+/mnt/d/Projects/KudaPool/llm/libs/tok/src/tok.c: In function ‘tok_load’:
+/mnt/d/Projects/KudaPool/llm/libs/tok/src/tok.c:417:23: warning: argument 1 range [18446744071562067968, 18446744073709551615] exceeds maximum object size 9223372036854775807 [-Walloc-size-larger-than=]
+  417 |         b->specials = calloc((size_t)b->n_vocab, sizeof(int32_t));
+      |                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /mnt/d/Projects/KudaPool/llm/libs/tok/src/tok.c:25:
+/usr/include/stdlib.h:675:14: note: in a call to allocation function ‘calloc’ declared here
+  675 | extern void *calloc (size_t __nmemb, size_t __size)
+      |              ^~~~~~
++ dir=/home/bhatt/kudapool-build/sim
++ /home/bhatt/kudapool-build/venvs/runtime/bin/python -m kudapool doctor --backend sim
+++ python3.12-config --embed --ldflags
++ cc -std=c99 -O2 -Wall -Wextra -Werror -I PyTorch/include -I PyTorch/libs/torch/src PyTorch/tests/test_resident_ops.c -L/home/bhatt/kudapool-build/sim -Wl,-rpath,/home/bhatt/kudapool-build/sim -l:_torch.so -L/usr/lib/python3.12/config-3.12-x86_64-linux-gnu -L/usr/lib/x86_64-linux-gnu -lpython3.12 -ldl -lm -lm -o /home/bhatt/kudapool-build/sim/operator_test
++ /home/bhatt/kudapool-build/sim/operator_test sim
+sim: 2336 independently checked FP32 outputs and greedy tie-breaking passed
++ TEST_BACKEND=sim
++ PYTHONPATH=/home/bhatt/kudapool-build/sim:/mnt/d/Projects/KudaPool/PyTorch:/mnt/d/Projects/KudaPool/vLLM:/home/bhatt/kudapool-build/operators.WGkXT562/tests
++ /home/bhatt/kudapool-build/venvs/runtime/bin/python -m unittest -v kudapool.tests.test_resident_model
+test_byte_range_merging (kudapool.tests.test_resident_model.ResidentTiny.test_byte_range_merging) ... ok
+test_engine_generation_limits_and_cancel (kudapool.tests.test_resident_model.ResidentTiny.test_engine_generation_limits_and_cancel) ... ok
+test_neox_prefill_decode_matches_python_oracle (kudapool.tests.test_resident_model.ResidentTiny.test_neox_prefill_decode_matches_python_oracle) ... ok
+test_pair_prefill_decode_matches_python_oracle (kudapool.tests.test_resident_model.ResidentTiny.test_pair_prefill_decode_matches_python_oracle) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.226s
+
+OK
++ for backend in sim cuda-host
++ bash vLLM/scripts/build_host_modules.sh cuda-host
+/mnt/d/Projects/KudaPool/llm/libs/tok/src/tok.c: In function ‘tok_load’:
+/mnt/d/Projects/KudaPool/llm/libs/tok/src/tok.c:417:23: warning: argument 1 range [18446744071562067968, 18446744073709551615] exceeds maximum object size 9223372036854775807 [-Walloc-size-larger-than=]
+  417 |         b->specials = calloc((size_t)b->n_vocab, sizeof(int32_t));
+      |                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /mnt/d/Projects/KudaPool/llm/libs/tok/src/tok.c:25:
+/usr/include/stdlib.h:675:14: note: in a call to allocation function ‘calloc’ declared here
+  675 | extern void *calloc (size_t __nmemb, size_t __size)
+      |              ^~~~~~
++ dir=/home/bhatt/kudapool-build/cuda-host
++ /home/bhatt/kudapool-build/venvs/runtime/bin/python -m kudapool doctor --backend cuda-host
+++ python3.12-config --embed --ldflags
++ cc -std=c99 -O2 -Wall -Wextra -Werror -I PyTorch/include -I PyTorch/libs/torch/src PyTorch/tests/test_resident_ops.c -L/home/bhatt/kudapool-build/cuda-host -Wl,-rpath,/home/bhatt/kudapool-build/cuda-host -l:_torch.so -L/usr/lib/python3.12/config-3.12-x86_64-linux-gnu -L/usr/lib/x86_64-linux-gnu -lpython3.12 -ldl -lm -lm -o /home/bhatt/kudapool-build/cuda-host/operator_test
++ /home/bhatt/kudapool-build/cuda-host/operator_test cuda-host
+cuda-host: 2336 independently checked FP32 outputs and greedy tie-breaking passed
++ TEST_BACKEND=cuda-host
++ PYTHONPATH=/home/bhatt/kudapool-build/cuda-host:/mnt/d/Projects/KudaPool/PyTorch:/mnt/d/Projects/KudaPool/vLLM:/home/bhatt/kudapool-build/operators.WGkXT562/tests
++ /home/bhatt/kudapool-build/venvs/runtime/bin/python -m unittest -v kudapool.tests.test_resident_model
+test_byte_range_merging (kudapool.tests.test_resident_model.ResidentTiny.test_byte_range_merging) ... ok
+test_engine_generation_limits_and_cancel (kudapool.tests.test_resident_model.ResidentTiny.test_engine_generation_limits_and_cancel) ... ok
+test_neox_prefill_decode_matches_python_oracle (kudapool.tests.test_resident_model.ResidentTiny.test_neox_prefill_decode_matches_python_oracle) ... ok
+test_pair_prefill_decode_matches_python_oracle (kudapool.tests.test_resident_model.ResidentTiny.test_pair_prefill_decode_matches_python_oracle) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.431s
+
+OK
++ for tool in memcheck initcheck racecheck synccheck
++ compute-sanitizer --tool memcheck --error-exitcode 1 /home/bhatt/kudapool-build/cuda-host/operator_test cuda-host
++ tail -3 /home/bhatt/kudapool-build/operators.WGkXT562/memcheck.txt
+========= COMPUTE-SANITIZER
+cuda-host: 2336 independently checked FP32 outputs and greedy tie-breaking passed
+========= ERROR SUMMARY: 0 errors
++ for tool in memcheck initcheck racecheck synccheck
++ compute-sanitizer --tool initcheck --error-exitcode 1 /home/bhatt/kudapool-build/cuda-host/operator_test cuda-host
++ tail -3 /home/bhatt/kudapool-build/operators.WGkXT562/initcheck.txt
+========= COMPUTE-SANITIZER
+cuda-host: 2336 independently checked FP32 outputs and greedy tie-breaking passed
+========= ERROR SUMMARY: 0 errors
++ for tool in memcheck initcheck racecheck synccheck
++ compute-sanitizer --tool racecheck --error-exitcode 1 /home/bhatt/kudapool-build/cuda-host/operator_test cuda-host
++ tail -3 /home/bhatt/kudapool-build/operators.WGkXT562/racecheck.txt
+========= COMPUTE-SANITIZER
+cuda-host: 2336 independently checked FP32 outputs and greedy tie-breaking passed
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
++ for tool in memcheck initcheck racecheck synccheck
++ compute-sanitizer --tool synccheck --error-exitcode 1 /home/bhatt/kudapool-build/cuda-host/operator_test cuda-host
++ tail -3 /home/bhatt/kudapool-build/operators.WGkXT562/synccheck.txt
+========= COMPUTE-SANITIZER
+cuda-host: 2336 independently checked FP32 outputs and greedy tie-breaking passed
+========= ERROR SUMMARY: 0 errors
++ set +x
+Both resident operator ABI suites passed.

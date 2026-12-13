@@ -12,6 +12,7 @@ if [[ ! -x "$PYTHON" ]]; then
 fi
 run=$(mktemp -d "$KUDAPOOL_BUILD/operators.XXXXXXXX")
 echo "Operator evidence in $run"
+cp -R vLLM/tests vLLM/scripts "$run/"
 exec > >(tee "$run/verification.txt") 2>&1
 set -x
 git rev-parse HEAD
@@ -26,6 +27,8 @@ for backend in sim cuda-host; do
         PyTorch/tests/test_resident_ops.c -L"$dir" -Wl,-rpath,"$dir" \
         -l:_torch.so $(python3.12-config --embed --ldflags) -lm -o "$dir/operator_test"
     "$dir/operator_test" "$backend"
+    TEST_BACKEND="$backend" PYTHONPATH="$dir:$PWD/PyTorch:$PWD/vLLM:$run/tests" \
+        "$PYTHON" -m unittest -v kudapool.tests.test_resident_model
 done
 for tool in memcheck initcheck racecheck synccheck; do
     compute-sanitizer --tool "$tool" --error-exitcode 1 \

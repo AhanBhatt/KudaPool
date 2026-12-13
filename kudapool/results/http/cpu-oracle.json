@@ -1,0 +1,18 @@
+[
+  {
+    "text": "3",
+    "finish_reason": "stop"
+  },
+  {
+    "text": "The translation of \"good morning\" to Spanish is \"buenos d\u00edas\".",
+    "finish_reason": "length"
+  },
+  {
+    "text": "D",
+    "finish_reason": "stop"
+  },
+  {
+    "text": "The capital of France is Paris.",
+    "finish_reason": "stop"
+  }
+]

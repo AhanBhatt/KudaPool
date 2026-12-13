@@ -22,6 +22,7 @@ int torch_tensor_device_write(torch_tensor *t, torch_mem_category category,
                               int preserve, torch_dptr *out);
 int torch_tensor_device_commit(torch_tensor *t);
 void torch_tensor_device_abort(torch_tensor *t);
+int torch_tensor_device_drop(torch_tensor *t);
 
 enum {
     OP_ADD, OP_SUB, OP_MUL, OP_DIV,
