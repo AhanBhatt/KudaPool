@@ -1,4 +1,41 @@
-# evokes.apps
+# KudaPool
+
+KudaPool explores GPU residency and memory accounting in the EwokOS PyTorch
+and vLLM subsets. The separate C `libllm` engine already supports persistent
+device buffers. This checkout retains the [Apache 2.0 license](LICENSE) and
+history of [EwokOS projects](https://github.com/MisaZhu/ewokos.projects/tree/aa3f0950dbe1b706a0bb88994633d80e05d470ce).
+
+The [baseline](kudapool/BASELINE.md) records the original builds, inherited
+failures and tiny tests. See [PROJECT_STATE.md](PROJECT_STATE.md) for current scope.
+
+## Reproduce the baseline
+
+Use Ubuntu 24.04 in WSL2, Git, GCC, Bash, Python 3.12, `python3.12-dev` and
+`python3.12-venv`. Work from the repository root. The baseline script extracts
+the original commit into a fresh Linux directory and uses port 8093 briefly.
+
+```bash
+bash kudapool/scripts/setup-runtime.sh
+bash kudapool/scripts/baseline.sh
+bash kudapool/scripts/setup-assets.sh
+~/kudapool-build/venvs/assets/bin/python -m kudapool assets
+python3.12 -m kudapool assets --verify
+python3.12 -m unittest -v kudapool.tests.test_assets
+```
+
+The download uses the public [Qwen2.5-0.5B-Instruct checkpoint](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775)
+(Apache 2.0) and [Databricks Dolly 15k](https://huggingface.co/datasets/databricks/databricks-dolly-15k/tree/d72c16e4644a463b9c678c71d9440befd4594556)
+([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)).
+[assets.lock.json](assets.lock.json) lists revisions, relative paths, sizes
+and SHA-256 digests for all ten files. Downloads stay under `~/kudapool-data`.
+Use `assets --verify` for an offline check or `assets --force-download` to
+replace corrupted downloads. Build outputs and virtual environments stay
+under `~/kudapool-build`. Override these roots with absolute Linux paths in
+`KUDAPOOL_DATA` and `KUDAPOOL_BUILD`.
+
+## Upstream project overview
+
+### evokes.apps
 more apps for evokes
 
 Larger standalone projects built by `make projs` (see `Makefile`'s `DIRS`).

@@ -1,0 +1,71 @@
+$ CC=cc\ -D_POSIX_C_SOURCE=200809L PYTHON=/home/bhatt/kudapool-build/venvs/runtime/bin/python bash -x vLLM/scripts/test_openai.sh
++ set -e
+++ dirname vLLM/scripts/test_openai.sh
++ cd vLLM/scripts/..
++ . scripts/build_host_modules.sh
++++ pwd
+++ ROOT=/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM
++++ dirname /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM
+++ PROJS=/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src
+++ KUDA=/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda
+++ PT=/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch
+++ LLM=/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/llm
+++ CC='cc -D_POSIX_C_SOURCE=200809L'
+++ PY=/home/bhatt/kudapool-build/venvs/runtime/bin/python
++++ /home/bhatt/kudapool-build/venvs/runtime/bin/python -c 'import sysconfig; print(sysconfig.get_paths()['\''include'\''])'
+++ PYINC=/usr/include/python3.12
+++ BUILD=/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM/tests/host_build
+++ mkdir -p /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM/tests/host_build
+++ case "$(uname)" in
++++ uname
+++ SHARED=-shared
+++ cc -D_POSIX_C_SOURCE=200809L -x c -std=c99 -Wall -O2 -DKUDA_SIM -fPIC -shared -I/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch/include -I/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch/libs/torch/src -I/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/include -I/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src -I/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops -I/usr/include/python3.12 /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch/module/torchmodule.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch/libs/torch/src/tensor.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch/libs/torch/src/cpu_ops.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch/libs/torch/src/kuda_dev.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch/libs/torch/src/dispatch.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch/libs/torch/src/quant.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/api.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/backend_sim.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/bsp_default.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/cubin.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/fatbin.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/kfatbin.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/launch.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/mem.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/module.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/occupancy.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/qmd.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/stream.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/add_rmsnorm.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/argmax_f32.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/attention_decode.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/attention_decode_gqa.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/gated_delta.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/gelu.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/gelu_mul.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/gemm.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/gemv_an.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/iq1m_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/iq1s_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/iq2s_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/iq2xs_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/iq2xxs_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/iq3s_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/iq3xxs_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/iq4nl_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/iq4xs_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/layernorm.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/q46k_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/q4k_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/q4k_row.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/q5k_row.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/q6k_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/q6k_row.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rms_add.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rms_add_scale.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rms_add_scale_norm.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rmsnorm.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rope.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rope_neox.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rope_neox_part.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rope_neox_scaled.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rope_qk.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rope_scaled.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/scale_f32.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/sigmoid_mul.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/silu.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/silu_mul.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/softmax.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/ssm_conv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/vec_add.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/vec_mul.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/sim_kernels.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/sim_perf.c -lm -o /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM/tests/host_build/_torch.so
+/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/attention_decode_gqa.cu: In function ‘attention_decode_gqa2’:
+/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/attention_decode_gqa.cu:512:15: warning: ‘pm’ may be used uninitialized [-Wmaybe-uninitialized]
+  512 |         float M = pm[0];
+      |               ^
+/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/attention_decode_gqa.cu:475:15: note: ‘pm’ declared here
+  475 |         float pm[8], pl[8], pa[8][GQA_MAX_HD];
+      |               ^~
+++ cc -D_POSIX_C_SOURCE=200809L -x c -std=c99 -Wall -O2 -fPIC -shared -I/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/llm/include -I/usr/include/python3.12 module/vllmmodule.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/llm/libs/gguf/src/dequant.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/llm/libs/gguf/src/gguf.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/llm/libs/gguf/src/iquant.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/llm/libs/gguf/src/quant.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/llm/libs/tok/src/tok.c -lm -o /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM/tests/host_build/_vllm.so
+/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/llm/libs/tok/src/tok.c: In function ‘tok_load’:
+/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/llm/libs/tok/src/tok.c:417:23: warning: argument 1 range [18446744071562067968, 18446744073709551615] exceeds maximum object size 9223372036854775807 [-Walloc-size-larger-than=]
+  417 |         b->specials = calloc((size_t)b->n_vocab, sizeof(int32_t));
+      |                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/llm/libs/tok/src/tok.c:25:
+/usr/include/stdlib.h:675:14: note: in a call to allocation function ‘calloc’ declared here
+  675 | extern void *calloc (size_t __nmemb, size_t __size)
+      |              ^~~~~~
+++ export PYTHONPATH=/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM/tests/host_build:/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch:/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM
+++ PYTHONPATH=/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM/tests/host_build:/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch:/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM
++ /home/bhatt/kudapool-build/venvs/runtime/bin/python scripts/make_fixtures.py
++ MODEL=tests/fixtures/gguf/tiny.gguf
++ PORT=8093
++ BASE=http://127.0.0.1:8093
++ SRV=3758
++ trap 'kill $SRV 2>/dev/null || true' EXIT
++ i=0
++ /home/bhatt/kudapool-build/venvs/runtime/bin/python -c 'import urllib.request,sys; urllib.request.urlopen('\''http://127.0.0.1:8093/v1/models'\'',timeout=2)'
++ /home/bhatt/kudapool-build/venvs/runtime/bin/python -m vllm.entrypoints.openai.api_server --model tests/fixtures/gguf/tiny.gguf --port 8093 --served-model-name tiny
++ i=1
++ '[' 1 -gt 60 ']'
++ sleep 0.5
++ /home/bhatt/kudapool-build/venvs/runtime/bin/python -c 'import urllib.request,sys; urllib.request.urlopen('\''http://127.0.0.1:8093/v1/models'\'',timeout=2)'
++ /home/bhatt/kudapool-build/venvs/runtime/bin/python - http://127.0.0.1:8093
+  [PASS] GET /v1/models  tiny
+  [PASS] chat non-stream  'QQQQQQQQ'
+  [PASS] greedy determinism
+  [PASS] stream content-type
+  [PASS] chat stream chunks  10 events
+  [PASS] completions non-stream  ',(h���'
+  [PASS] completions stream  ',(h���'
+  [PASS] stop string  ''
+  [PASS] concurrent batching  {0: ',(h���', 1: ',(h���', 2: ',(h���'}
+  [PASS] 400 invalid JSON
+  [PASS] 404 unknown route
+  [PASS] 400 empty messages
+  [PASS] survives early disconnect
+openai protocol: 13 passed, 0 failed
++ kill 3758
+
+exit_code=0

@@ -1,0 +1,3 @@
+# CPython 3.12 standard library and the two local extensions. No PyPI torch.
+# python -Im pip freeze --all
+pip==24.0

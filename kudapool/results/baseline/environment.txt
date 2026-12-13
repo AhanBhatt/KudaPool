@@ -1,0 +1,32 @@
++ date -u +%FT%TZ
+2026-12-13T10:18:49Z
++ git --version
+git version 2.43.0
++ git rev-parse 'aa3f0950dbe1b706a0bb88994633d80e05d470ce^{commit}' 'aa3f0950dbe1b706a0bb88994633d80e05d470ce^{tree}'
+aa3f0950dbe1b706a0bb88994633d80e05d470ce
+5c6adf681740d5ce628975fd28fc68aaed389787
++ git archive aa3f0950dbe1b706a0bb88994633d80e05d470ce PyTorch vLLM kuda llm data/test/pytorch LICENSE
++ tar -xf - -C /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src
++ cd /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src
++ sha256sum LICENSE vLLM/scripts/make_fixtures.py vLLM/tests/helpers.py
+c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4  LICENSE
+17ce1a41de28e4d7a250cfe2e9d2d282b0afe0b9d04d8e99df5103f844ea212a  vLLM/scripts/make_fixtures.py
+6560a83207296de3f693448db1744aba15278b5e904ce3899a38c25feacb49d4  vLLM/tests/helpers.py
++ grep '^PRETTY_NAME=' /etc/os-release
+PRETTY_NAME="Ubuntu 24.04.3 LTS"
++ uname -srm
+Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
++ cc --version
+cc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
++ /home/bhatt/kudapool-build/venvs/runtime/bin/python --version
+Python 3.12.3
++ /home/bhatt/kudapool-build/venvs/runtime/bin/python -Im pip freeze --all
+pip==24.0
++ dpkg-query -W python3.12-dev python3.12-venv
+python3.12-dev	3.12.3-1ubuntu0.18
+python3.12-venv	3.12.3-1ubuntu0.18
++ set +x

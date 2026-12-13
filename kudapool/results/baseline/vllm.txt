@@ -1,0 +1,113 @@
+$ CC=cc\ -D_POSIX_C_SOURCE=200809L PYTHON=/home/bhatt/kudapool-build/venvs/runtime/bin/python bash -x vLLM/scripts/run_host_selftest.sh
++ set -e
+++ dirname vLLM/scripts/run_host_selftest.sh
++ cd vLLM/scripts/..
++ . scripts/build_host_modules.sh
++++ pwd
+++ ROOT=/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM
++++ dirname /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM
+++ PROJS=/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src
+++ KUDA=/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda
+++ PT=/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch
+++ LLM=/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/llm
+++ CC='cc -D_POSIX_C_SOURCE=200809L'
+++ PY=/home/bhatt/kudapool-build/venvs/runtime/bin/python
++++ /home/bhatt/kudapool-build/venvs/runtime/bin/python -c 'import sysconfig; print(sysconfig.get_paths()['\''include'\''])'
+++ PYINC=/usr/include/python3.12
+++ BUILD=/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM/tests/host_build
+++ mkdir -p /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM/tests/host_build
+++ case "$(uname)" in
++++ uname
+++ SHARED=-shared
+++ cc -D_POSIX_C_SOURCE=200809L -x c -std=c99 -Wall -O2 -DKUDA_SIM -fPIC -shared -I/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch/include -I/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch/libs/torch/src -I/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/include -I/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src -I/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops -I/usr/include/python3.12 /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch/module/torchmodule.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch/libs/torch/src/tensor.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch/libs/torch/src/cpu_ops.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch/libs/torch/src/kuda_dev.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch/libs/torch/src/dispatch.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch/libs/torch/src/quant.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/api.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/backend_sim.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/bsp_default.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/cubin.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/fatbin.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/kfatbin.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/launch.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/mem.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/module.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/occupancy.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/qmd.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/stream.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/add_rmsnorm.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/argmax_f32.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/attention_decode.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/attention_decode_gqa.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/gated_delta.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/gelu.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/gelu_mul.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/gemm.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/gemv_an.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/iq1m_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/iq1s_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/iq2s_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/iq2xs_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/iq2xxs_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/iq3s_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/iq3xxs_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/iq4nl_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/iq4xs_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/layernorm.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/q46k_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/q4k_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/q4k_row.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/q5k_row.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/q6k_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/q6k_row.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rms_add.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rms_add_scale.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rms_add_scale_norm.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rmsnorm.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rope.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rope_neox.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rope_neox_part.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rope_neox_scaled.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rope_qk.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rope_scaled.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/scale_f32.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/sigmoid_mul.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/silu.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/silu_mul.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/softmax.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/ssm_conv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/vec_add.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/vec_mul.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/sim_kernels.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/sim_perf.c -lm -o /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM/tests/host_build/_torch.so
+/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/attention_decode_gqa.cu: In function ‘attention_decode_gqa2’:
+/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/attention_decode_gqa.cu:512:15: warning: ‘pm’ may be used uninitialized [-Wmaybe-uninitialized]
+  512 |         float M = pm[0];
+      |               ^
+/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/attention_decode_gqa.cu:475:15: note: ‘pm’ declared here
+  475 |         float pm[8], pl[8], pa[8][GQA_MAX_HD];
+      |               ^~
+++ cc -D_POSIX_C_SOURCE=200809L -x c -std=c99 -Wall -O2 -fPIC -shared -I/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/llm/include -I/usr/include/python3.12 module/vllmmodule.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/llm/libs/gguf/src/dequant.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/llm/libs/gguf/src/gguf.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/llm/libs/gguf/src/iquant.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/llm/libs/gguf/src/quant.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/llm/libs/tok/src/tok.c -lm -o /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM/tests/host_build/_vllm.so
+/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/llm/libs/tok/src/tok.c: In function ‘tok_load’:
+/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/llm/libs/tok/src/tok.c:417:23: warning: argument 1 range [18446744071562067968, 18446744073709551615] exceeds maximum object size 9223372036854775807 [-Walloc-size-larger-than=]
+  417 |         b->specials = calloc((size_t)b->n_vocab, sizeof(int32_t));
+      |                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/llm/libs/tok/src/tok.c:25:
+/usr/include/stdlib.h:675:14: note: in a call to allocation function ‘calloc’ declared here
+  675 | extern void *calloc (size_t __nmemb, size_t __size)
+      |              ^~~~~~
+++ export PYTHONPATH=/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM/tests/host_build:/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch:/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM
+++ PYTHONPATH=/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM/tests/host_build:/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch:/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM
++ /home/bhatt/kudapool-build/venvs/runtime/bin/python scripts/make_fixtures.py
+fixtures written to /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM/tests/fixtures
++ exec /home/bhatt/kudapool-build/venvs/runtime/bin/python -m unittest discover -s tests -p 'test_*.py' -v
+test_alloc_exhausted_is_atomic (test_block_manager.TestBlockPool.test_alloc_exhausted_is_atomic) ... ok
+test_alloc_free (test_block_manager.TestBlockPool.test_alloc_free) ... ok
+test_append_partial_block (test_block_manager.TestBlockPool.test_append_partial_block) ... ok
+test_append_slots_crosses_blocks (test_block_manager.TestBlockPool.test_append_slots_crosses_blocks) ... ok
+test_can_append_accounts_cow (test_block_manager.TestForkCOW.test_can_append_accounts_cow) ... ok
+test_fork_shares_and_cow_privatizes (test_block_manager.TestForkCOW.test_fork_shares_and_cow_privatizes) ... ok
+test_disabled_cache_never_hits (test_block_manager.TestPrefixCache.test_disabled_cache_never_hits) ... ok
+test_eviction_when_pool_dry (test_block_manager.TestPrefixCache.test_eviction_when_pool_dry) ... ok
+test_hit_after_compute (test_block_manager.TestPrefixCache.test_hit_after_compute) ... ok
+test_no_hit_before_compute (test_block_manager.TestPrefixCache.test_no_hit_before_compute) ... ok
+test_partial_prefix_hit (test_block_manager.TestPrefixCache.test_partial_prefix_hit) ... ok
+test_batch_matches_single (test_engine.TestGenerate.test_batch_matches_single) ... ok
+test_capacity_cap_finishes (test_engine.TestGenerate.test_capacity_cap_finishes) ... ok
+test_chunked_prefill_invariance (test_engine.TestGenerate.test_chunked_prefill_invariance) ... ok
+test_greedy_deterministic (test_engine.TestGenerate.test_greedy_deterministic) ... ok
+test_parallel_sampling_n2 (test_engine.TestGenerate.test_parallel_sampling_n2) ... ok
+test_preemption_invariance (test_engine.TestGenerate.test_preemption_invariance) ... ok
+test_prefix_caching_end_to_end (test_engine.TestGenerate.test_prefix_caching_end_to_end) ... ok
+test_prompt_over_capacity_rejected (test_engine.TestGenerate.test_prompt_over_capacity_rejected) ... ok
+test_seed_reproducible_sampling (test_engine.TestGenerate.test_seed_reproducible_sampling) ... ok
+test_stop_string (test_engine.TestGenerate.test_stop_string) ... ok
+test_chunked_prefill_matches_full (test_engine.TestKnownValues.test_chunked_prefill_matches_full) ... ok
+test_decode_step_matches_reference (test_engine.TestKnownValues.test_decode_step_matches_reference) ... ok
+test_gguf_pair_rope_logits (test_engine.TestKnownValues.test_gguf_pair_rope_logits) ... ok
+test_hf_neox_rope_logits (test_engine.TestKnownValues.test_hf_neox_rope_logits) ... ok
+test_kuda_matches_cpu (test_engine.TestKnownValues.test_kuda_matches_cpu) ... ok
+test_npz_neox_rope_logits (test_engine.TestKnownValues.test_npz_neox_rope_logits) ... ok
+test_configs_match (test_loaders.TestLoaders.test_configs_match) ... ok
+test_detect_format (test_loaders.TestLoaders.test_detect_format) ... ok
+test_safetensors_f16_bf16 (test_loaders.TestLoaders.test_safetensors_f16_bf16) ... ok
+test_unsupported_arch_rejected (test_loaders.TestLoaders.test_unsupported_arch_rejected) ... ok
+test_weights_identical_across_formats (test_loaders.TestLoaders.test_weights_identical_across_formats) ... ok
+test_byte_roundtrip_all_formats (test_loaders.TestTokenizers.test_byte_roundtrip_all_formats) ... ok
+test_gguf_chat_template (test_loaders.TestTokenizers.test_gguf_chat_template) ... ok
+test_hf_chat_chatml_fallback (test_loaders.TestTokenizers.test_hf_chat_chatml_fallback) ... ok
+test_frombuffer_block_accounting (test_quant.TestQuantized.test_frombuffer_block_accounting) ... ok
+test_q4_k_roundtrip (test_quant.TestQuantized.test_q4_k_roundtrip) ... ok
+test_q6_k_known_values (test_quant.TestQuantized.test_q6_k_known_values) ... ok
+test_quant_rejects_elementwise (test_quant.TestQuantized.test_quant_rejects_elementwise) ... ok
+test_gguf_keeps_quantized_projections (test_quant.TestQuantizedLoader.test_gguf_keeps_quantized_projections) ... ok
+test_greedy_is_argmax (test_sampling.TestSampling.test_greedy_is_argmax) ... ok
+test_parallel_indices_differ (test_sampling.TestSampling.test_parallel_indices_differ) ... ok
+test_penalties_suppress_repeats (test_sampling.TestSampling.test_penalties_suppress_repeats) ... ok
+test_repetition_penalty_sign_aware (test_sampling.TestSampling.test_repetition_penalty_sign_aware) ... ok
+test_seed_determinism (test_sampling.TestSampling.test_seed_determinism) ... ok
+test_top_k1_matches_greedy (test_sampling.TestSampling.test_top_k1_matches_greedy) ... ok
+test_top_p_keeps_nucleus (test_sampling.TestSampling.test_top_p_keeps_nucleus) ... ok
+test_rejects_bad_values (test_sampling.TestSamplingParams.test_rejects_bad_values) ... ok
+test_rejects_unknown_fields (test_sampling.TestSamplingParams.test_rejects_unknown_fields) ... ok
+test_stop_normalization (test_sampling.TestSamplingParams.test_stop_normalization) ... ok
+test_max_num_seqs (test_scheduler.TestBatchMix.test_max_num_seqs) ... ok
+test_mixed_prefill_and_decode (test_scheduler.TestBatchMix.test_mixed_prefill_and_decode) ... ok
+test_prefill_then_decode (test_scheduler.TestBatchMix.test_prefill_then_decode) ... ok
+test_budget_shared_across_seqs (test_scheduler.TestChunkedPrefill.test_budget_shared_across_seqs) ... ok
+test_chunks_continue_from_running (test_scheduler.TestChunkedPrefill.test_chunks_continue_from_running) ... ok
+test_finish_running (test_scheduler.TestFinish.test_finish_running) ... ok
+test_finish_waiting (test_scheduler.TestFinish.test_finish_waiting) ... ok
+test_decode_preempt_preserves_tokens (test_scheduler.TestPreemption.test_decode_preempt_preserves_tokens) ... ok
+test_preempted_seq_readmitted (test_scheduler.TestPreemption.test_preempted_seq_readmitted) ... ok
+
+----------------------------------------------------------------------
+Ran 59 tests in 0.261s
+
+OK
+fixtures written to /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM/tests/fixtures
+fixtures written to /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM/tests/fixtures
+fixtures written to /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM/tests/fixtures
+fixtures written to /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM/tests/fixtures
+
+exit_code=0

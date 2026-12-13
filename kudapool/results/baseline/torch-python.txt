@@ -1,0 +1,31 @@
+$ CC=cc\ -D_POSIX_C_SOURCE=200809L PYTHON=/home/bhatt/kudapool-build/venvs/runtime/bin/python PYTHONPATH=/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM/tests/host_build:/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch:/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM /home/bhatt/kudapool-build/venvs/runtime/bin/python -m unittest discover -s data/test/pytorch -v
+test_cpu_fallback_ops (test_torch.TestKuda.test_cpu_fallback_ops) ... ok
+test_dispatch_equivalence (test_torch.TestKuda.test_dispatch_equivalence) ... ok
+test_linear_on_kuda (test_torch.TestKuda.test_linear_on_kuda) ... ok
+test_roundtrip (test_torch.TestKuda.test_roundtrip) ... ok
+test_activations (test_torch.TestNN.test_activations) ... ok
+test_layer_norm_mean_var (test_torch.TestNN.test_layer_norm_mean_var) ... ok
+test_linear_forward (test_torch.TestNN.test_linear_forward) ... ok
+test_rms_norm (test_torch.TestNN.test_rms_norm) ... ok
+test_sequential_state_dict (test_torch.TestNN.test_sequential_state_dict) ... ok
+test_softmax_rows_sum_to_one (test_torch.TestNN.test_softmax_rows_sum_to_one) ... ok
+test_frombuffer (test_torch.TestSaveLoad.test_frombuffer) ... ok
+test_npz_roundtrip_bare (test_torch.TestSaveLoad.test_npz_roundtrip_bare) ... ok
+test_npz_roundtrip_dict (test_torch.TestSaveLoad.test_npz_roundtrip_dict) ... ok
+test_elementwise_and_scalar (test_torch.TestTensorBasics.test_elementwise_and_scalar) ... ok
+test_factories_shape_dtype (test_torch.TestTensorBasics.test_factories_shape_dtype) ... ok
+test_int64 (test_torch.TestTensorBasics.test_int64) ... ok
+test_manual_seed_reproducible (test_torch.TestTensorBasics.test_manual_seed_reproducible) ... ok
+test_matmul_known_values (test_torch.TestTensorBasics.test_matmul_known_values) ... ok
+test_no_autograd (test_torch.TestTensorBasics.test_no_autograd) ... ok
+test_reductions_argmax (test_torch.TestTensorBasics.test_reductions_argmax) ... ok
+test_reshape_transpose_cat_index (test_torch.TestTensorBasics.test_reshape_transpose_cat_index) ... ok
+test_threads_single (test_torch.TestTensorBasics.test_threads_single) ... ok
+test_unary (test_torch.TestTensorBasics.test_unary) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.002s
+
+OK
+
+exit_code=0

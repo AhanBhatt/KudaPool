@@ -1,0 +1,56 @@
+$ CC=cc PYTHON=/home/bhatt/kudapool-build/venvs/runtime/bin/python bash -x vLLM/scripts/test_openai.sh
++ set -e
+++ dirname vLLM/scripts/test_openai.sh
++ cd vLLM/scripts/..
++ . scripts/build_host_modules.sh
++++ pwd
+++ ROOT=/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM
++++ dirname /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM
+++ PROJS=/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src
+++ KUDA=/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda
+++ PT=/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch
+++ LLM=/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/llm
+++ CC=cc
+++ PY=/home/bhatt/kudapool-build/venvs/runtime/bin/python
++++ /home/bhatt/kudapool-build/venvs/runtime/bin/python -c 'import sysconfig; print(sysconfig.get_paths()['\''include'\''])'
+++ PYINC=/usr/include/python3.12
+++ BUILD=/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM/tests/host_build
+++ mkdir -p /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM/tests/host_build
+++ case "$(uname)" in
++++ uname
+++ SHARED=-shared
+++ cc -x c -std=c99 -Wall -O2 -DKUDA_SIM -fPIC -shared -I/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch/include -I/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch/libs/torch/src -I/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/include -I/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src -I/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops -I/usr/include/python3.12 /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch/module/torchmodule.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch/libs/torch/src/tensor.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch/libs/torch/src/cpu_ops.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch/libs/torch/src/kuda_dev.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch/libs/torch/src/dispatch.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/PyTorch/libs/torch/src/quant.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/api.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/backend_sim.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/bsp_default.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/cubin.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/fatbin.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/kfatbin.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/launch.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/mem.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/module.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/occupancy.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/qmd.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/stream.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/add_rmsnorm.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/argmax_f32.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/attention_decode.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/attention_decode_gqa.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/gated_delta.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/gelu.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/gelu_mul.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/gemm.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/gemv_an.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/iq1m_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/iq1s_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/iq2s_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/iq2xs_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/iq2xxs_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/iq3s_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/iq3xxs_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/iq4nl_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/iq4xs_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/layernorm.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/q46k_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/q4k_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/q4k_row.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/q5k_row.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/q6k_gemv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/q6k_row.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rms_add.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rms_add_scale.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rms_add_scale_norm.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rmsnorm.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rope.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rope_neox.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rope_neox_part.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rope_neox_scaled.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rope_qk.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/rope_scaled.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/scale_f32.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/sigmoid_mul.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/silu.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/silu_mul.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/softmax.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/ssm_conv.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/vec_add.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/vec_mul.cu /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/sim_kernels.c /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/sim_perf.c -lm -o /home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/vLLM/tests/host_build/_torch.so
+/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/backend_sim.c: In function ‘sim_event_record’:
+/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/backend_sim.c:335:46: error: invalid application of ‘sizeof’ to incomplete type ‘struct timespec’
+  335 |         ts = (struct timespec *)malloc(sizeof(*ts));
+      |                                              ^
+/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/backend_sim.c:340:9: warning: implicit declaration of function ‘clock_gettime’ [-Wimplicit-function-declaration]
+  340 |     if (clock_gettime(CLOCK_MONOTONIC, ts))
+      |         ^~~~~~~~~~~~~
+/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/backend_sim.c:340:23: error: ‘CLOCK_MONOTONIC’ undeclared (first use in this function)
+  340 |     if (clock_gettime(CLOCK_MONOTONIC, ts))
+      |                       ^~~~~~~~~~~~~~~
+/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/backend_sim.c:340:23: note: each undeclared identifier is reported only once for each function it appears in
+/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/backend_sim.c: In function ‘sim_event_elapsed’:
+/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/backend_sim.c:354:29: error: invalid use of undefined type ‘const struct timespec’
+  354 |     double sec = (double)(t1->tv_sec - t0->tv_sec);
+      |                             ^~
+/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/backend_sim.c:354:42: error: invalid use of undefined type ‘const struct timespec’
+  354 |     double sec = (double)(t1->tv_sec - t0->tv_sec);
+      |                                          ^~
+/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/backend_sim.c:355:30: error: invalid use of undefined type ‘const struct timespec’
+  355 |     double nsec = (double)(t1->tv_nsec - t0->tv_nsec);
+      |                              ^~
+/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/src/backend_sim.c:355:44: error: invalid use of undefined type ‘const struct timespec’
+  355 |     double nsec = (double)(t1->tv_nsec - t0->tv_nsec);
+      |                                            ^~
+/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/attention_decode_gqa.cu: In function ‘attention_decode_gqa2’:
+/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/attention_decode_gqa.cu:512:15: warning: ‘pm’ may be used uninitialized [-Wmaybe-uninitialized]
+  512 |         float M = pm[0];
+      |               ^
+/home/bhatt/kudapool-build/baseline/run.19n1gYu9/src/kuda/libs/kuda/ops/attention_decode_gqa.cu:475:15: note: ‘pm’ declared here
+  475 |         float pm[8], pl[8], pa[8][GQA_MAX_HD];
+      |               ^~
+++ return 1
+
+exit_code=1

@@ -1,4 +1,12 @@
 *.o
+# Keep generated KudaPool builds, assets and local profiles out of source.
+/kudapool-build/
+/kudapool-data/
+/.venv*/
+*.safetensors
+*.nsys-rep
+*.qdstrm
+/PyTorch/tests/torch_selftest.bin
 *.swp
 __pycache__/
 *.pyc
