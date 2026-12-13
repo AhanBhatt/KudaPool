@@ -33,6 +33,11 @@ replace corrupted downloads. Build outputs and virtual environments stay
 under `~/kudapool-build`. Override these roots with absolute Linux paths in
 `KUDAPOOL_DATA` and `KUDAPOOL_BUILD`.
 
+For later numerical comparisons, `bash kudapool/scripts/setup-reference.sh`
+installs the [locked official CPU packages](kudapool/requirements/reference.lock.txt)
+into a third environment. Use its Python with `-I` and clear `PYTHONPATH`
+so the custom `torch` cannot shadow the reference implementation.
+
 ## Upstream project overview
 
 ### evokes.apps
