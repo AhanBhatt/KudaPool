@@ -1,0 +1,30 @@
+Published tag source cbb48d54379b64ee372385cd33a28b16f4648144
+/home/bhatt/kudapool-build/clean-rebuild.kOOoFGFJ/src/kuda/libs/kuda/ops/attention_decode_gqa.cu: In function ‘attention_decode_gqa2’:
+/home/bhatt/kudapool-build/clean-rebuild.kOOoFGFJ/src/kuda/libs/kuda/ops/attention_decode_gqa.cu:512:15: warning: ‘pm’ may be used uninitialized [-Wmaybe-uninitialized]
+  512 |         float M = pm[0];
+      |               ^
+/home/bhatt/kudapool-build/clean-rebuild.kOOoFGFJ/src/kuda/libs/kuda/ops/attention_decode_gqa.cu:475:15: note: ‘pm’ declared here
+  475 |         float pm[8], pl[8], pa[8][GQA_MAX_HD];
+      |               ^~
+/home/bhatt/kudapool-build/clean-rebuild.kOOoFGFJ/src/llm/libs/tok/src/tok.c: In function ‘tok_load’:
+/home/bhatt/kudapool-build/clean-rebuild.kOOoFGFJ/src/llm/libs/tok/src/tok.c:417:23: warning: argument 1 range [18446744071562067968, 18446744073709551615] exceeds maximum object size 9223372036854775807 [-Walloc-size-larger-than=]
+  417 |         b->specials = calloc((size_t)b->n_vocab, sizeof(int32_t));
+      |                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/bhatt/kudapool-build/clean-rebuild.kOOoFGFJ/src/llm/libs/tok/src/tok.c:25:
+/usr/include/stdlib.h:675:14: note: in a call to allocation function ‘calloc’ declared here
+  675 | extern void *calloc (size_t __nmemb, size_t __size)
+      |              ^~~~~~
+sim EwokOS KUDA sim (CPU) 15 passed True
+/home/bhatt/kudapool-build/clean-rebuild.kOOoFGFJ/src/llm/libs/tok/src/tok.c: In function ‘tok_load’:
+/home/bhatt/kudapool-build/clean-rebuild.kOOoFGFJ/src/llm/libs/tok/src/tok.c:417:23: warning: argument 1 range [18446744071562067968, 18446744073709551615] exceeds maximum object size 9223372036854775807 [-Walloc-size-larger-than=]
+  417 |         b->specials = calloc((size_t)b->n_vocab, sizeof(int32_t));
+      |                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/bhatt/kudapool-build/clean-rebuild.kOOoFGFJ/src/llm/libs/tok/src/tok.c:25:
+/usr/include/stdlib.h:675:14: note: in a call to allocation function ‘calloc’ declared here
+  675 | extern void *calloc (size_t __nmemb, size_t __size)
+      |              ^~~~~~
+cuda-host NVIDIA GeForce RTX 5070 Laptop GPU 15 passed True
+Audited 25 runs, 0 pending
+/tmp/tmp.zfjruGMInu/rebuilt.html
+8e09794918abea5c8a470e89507034624cae59801d3d4d05d8dbec042eb1a7a4  /mnt/d/Projects/KudaPool/kudapool-build/v1.0-readback/kudapool-report.html
+Published tag rebuilt both backends and regenerated the downloaded report byte-for-byte.

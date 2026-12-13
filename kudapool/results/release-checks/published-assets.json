@@ -1,0 +1,38 @@
+{
+  "release": "https://github.com/AhanBhatt/KudaPool/releases/tag/v1.0",
+  "tag": "v1.0",
+  "source": "cbb48d54379b64ee372385cd33a28b16f4648144",
+  "published_at": "2026-12-13T21:09:54Z",
+  "assets": [
+    {
+      "name": "kudapool-report.html",
+      "size": 2300940,
+      "sha256": "8e09794918abea5c8a470e89507034624cae59801d3d4d05d8dbec042eb1a7a4",
+      "url": "https://github.com/AhanBhatt/KudaPool/releases/download/v1.0/kudapool-report.html"
+    },
+    {
+      "name": "kudapool-demo.mp4",
+      "size": 1497637,
+      "sha256": "32afa3576aefea48b329a0167e05790104f834ea4e24daa9af50e8cc040142a3",
+      "url": "https://github.com/AhanBhatt/KudaPool/releases/download/v1.0/kudapool-demo.mp4"
+    },
+    {
+      "name": "kudapool-v1.0-evidence.tar.gz",
+      "size": 11382647,
+      "sha256": "dead2b567b0bb038ca31319b85950d7ffaf77b8671401a78f229d81dada8cdac",
+      "url": "https://github.com/AhanBhatt/KudaPool/releases/download/v1.0/kudapool-v1.0-evidence.tar.gz"
+    },
+    {
+      "name": "kudapool-summary.json",
+      "size": 48303,
+      "sha256": "06889b1ffa2d08a98ad76ff5b0d1dbefa81a889d1d564a65ecc8c79b83a343d3",
+      "url": "https://github.com/AhanBhatt/KudaPool/releases/download/v1.0/kudapool-summary.json"
+    },
+    {
+      "name": "SHA256SUMS",
+      "size": 355,
+      "sha256": "524a1aecd6e8f891333232558feb38b40ad6f457d6cff8fa3571158f10e96c76",
+      "url": "https://github.com/AhanBhatt/KudaPool/releases/download/v1.0/SHA256SUMS"
+    }
+  ]
+}
