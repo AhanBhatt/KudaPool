@@ -20,7 +20,16 @@ try {
   await page.keyboard.press("End");
   assert.notEqual(await page.locator("#cursor").textContent(), start);
   assert.match(await page.locator("#raw").textContent(), /memory/);
+  const point = page.locator("#plot circle[tabindex='0']").first();
+  await point.focus();
+  const before = await page.locator("#cursor").textContent();
+  await page.keyboard.press("ArrowLeft");
+  assert.notEqual(await page.locator("#cursor").textContent(), before);
+  assert.equal(await page.evaluate(() => document.activeElement.closest("#plot")?.id), "plot");
+  assert.equal(await page.locator("#raw").isVisible(), true);
+  await page.locator("#raw").evaluate(raw => { raw.closest("details").open = false; });
   await page.locator("#arena button").first().click();
+  assert.equal(await page.locator("#raw").isVisible(), true);
   assert.match(await page.locator("#raw").textContent(), /offset_bytes/);
   await page.selectOption("#budget", "12");
   const labels = await page.locator("#run option").allTextContents();
